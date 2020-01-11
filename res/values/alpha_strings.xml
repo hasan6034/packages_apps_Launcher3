@@ -5,7 +5,12 @@
 -->
 <resources>
     <!-- Home settings categories -->
+    <string name="home_settings_category_icons">Icons</string>
     <string name="home_settings_category_home">Home screen</string>
     <string name="home_settings_category_drawer">App drawer</string>
     <string name="home_settings_category_other">Notifications &amp; privacy</string>
+
+    <!-- Icon pack -->
+    <string name="icon_pack_title">Icon pack</string>
+    <string name="icon_pack_default_label">System default</string>
 </resources>

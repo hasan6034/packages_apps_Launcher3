@@ -15,19 +15,28 @@
  */
 package com.android.launcher3.icons;
 
+import static com.android.launcher3.icons.BaseIconFactory.CONFIG_HINT_NO_WRAP;
+
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.pm.ComponentInfo;
 import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
+import android.graphics.drawable.Drawable;
+import android.os.UserHandle;
 import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.Log;
 
 import com.android.launcher3.R;
 import com.android.launcher3.config.FeatureFlags;
+import com.android.launcher3.customization.IconDatabase;
 import com.android.launcher3.dagger.ApplicationContext;
 import com.android.launcher3.dagger.LauncherAppSingleton;
 import com.android.launcher3.graphics.ThemeManager;
+import com.android.launcher3.icons.pack.IconResolver;
+import com.android.launcher3.util.ComponentKey;
 
 import org.xmlpull.v1.XmlPullParser;
 
@@ -68,12 +77,29 @@ public class LauncherIconProvider extends IconProvider {
         return getThemedIconMap().get(packageName);
     }
 
+    @SuppressLint("WrongConstant")
+    @Override
+    public Drawable getIcon(ComponentInfo info, int iconDpi) {
+        ComponentKey key = new ComponentKey(
+                info.getComponentName(), UserHandle.getUserHandleForUid(info.applicationInfo.uid));
+        IconResolver.DefaultDrawableProvider fallback = () -> super.getIcon(info, iconDpi);
+        Drawable icon = ThirdPartyIconUtils.getByKey(mContext, key, iconDpi, fallback);
+        if (icon == null) {
+            return fallback.get();
+        }
+        icon.setChangingConfigurations(icon.getChangingConfigurations() | CONFIG_HINT_NO_WRAP);
+        return icon;
+    }
+
     @Override
     public void updateSystemState() {
         super.updateSystemState();
-        mSystemState = mSystemState.withTheme(
-                mThemeManager.getIconState().getThemeCode(),
-                mThemeManager.getIconState().isCircle());
+        String iconPack = IconDatabase.getGlobal(mContext);
+        mSystemState = mSystemState
+                .withTheme(
+                        mThemeManager.getIconState().getThemeCode(),
+                        mThemeManager.getIconState().isCircle())
+                .withAdditionalValues(iconPack != null ? iconPack : "");
     }
 
     private Map<String, ThemeData> getThemedIconMap() {

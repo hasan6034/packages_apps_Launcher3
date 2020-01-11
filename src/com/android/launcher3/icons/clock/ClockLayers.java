@@ -1,0 +1,93 @@
+package com.android.launcher3.icons.clock;
+
+import android.annotation.TargetApi;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+
+import java.util.Calendar;
+
+@TargetApi(26)
+class ClockLayers {
+    AdaptiveIconDrawable mDrawable;
+    LayerDrawable mLayerDrawable;
+    private final Calendar mCurrentTime;
+    int mHourIndex;
+    int mMinuteIndex;
+    int mSecondIndex;
+    int mDefaultHour;
+    int mDefaultMinute;
+    int mDefaultSecond;
+
+    ClockLayers() {
+        mCurrentTime = Calendar.getInstance();
+    }
+
+    public final void setDrawable(Drawable drawable) {
+        if (drawable instanceof AdaptiveIconDrawable) {
+            mDrawable = (AdaptiveIconDrawable) drawable;
+            Drawable foreground = mDrawable.getForeground();
+            if (foreground instanceof LayerDrawable) {
+                mLayerDrawable = (LayerDrawable) foreground;
+            } else {
+                mLayerDrawable = null;
+            }
+        } else if (drawable instanceof LayerDrawable) {
+            mDrawable = null;
+            mLayerDrawable = (LayerDrawable) drawable;
+        } else {
+            mDrawable = null;
+            mLayerDrawable = null;
+        }
+    }
+
+    @Override
+    public ClockLayers clone() {
+        ClockLayers ret = null;
+        if (mDrawable == null && mLayerDrawable == null) {
+            return null;
+        }
+        ClockLayers clone = new ClockLayers();
+        clone.mHourIndex = mHourIndex;
+        clone.mMinuteIndex = mMinuteIndex;
+        clone.mSecondIndex = mSecondIndex;
+        clone.mDefaultHour = mDefaultHour;
+        clone.mDefaultMinute = mDefaultMinute;
+        clone.mDefaultSecond = mDefaultSecond;
+        if (mDrawable != null && mDrawable.getConstantState() != null) {
+            clone.setDrawable(mDrawable.getConstantState().newDrawable());
+        } else if (mLayerDrawable != null && mLayerDrawable.getConstantState() != null) {
+            clone.setDrawable(mLayerDrawable.getConstantState().newDrawable());
+        }
+        if (clone.mLayerDrawable != null) {
+            ret = clone;
+        }
+        return ret;
+    }
+
+    boolean updateAngles() {
+        if (mLayerDrawable == null) {
+            return false;
+        }
+        mCurrentTime.setTimeInMillis(System.currentTimeMillis());
+
+        int hour = (mCurrentTime.get(Calendar.HOUR) + (12 - mDefaultHour)) % 12;
+        int minute = (mCurrentTime.get(Calendar.MINUTE) + (60 - mDefaultMinute)) % 60;
+        int second = (mCurrentTime.get(Calendar.SECOND) + (60 - mDefaultSecond)) % 60;
+
+        boolean hasChanged = false;
+        if (mHourIndex != -1 && mLayerDrawable.getDrawable(mHourIndex)
+                .setLevel(hour * 60 + mCurrentTime.get(Calendar.MINUTE))) {
+            hasChanged = true;
+        }
+        if (mMinuteIndex != -1 && mLayerDrawable.getDrawable(mMinuteIndex)
+                .setLevel(minute + mCurrentTime.get(Calendar.HOUR) * 60)) {
+            hasChanged = true;
+        }
+        if (mSecondIndex != -1 && mLayerDrawable.getDrawable(mSecondIndex)
+                .setLevel(second * 10)) {
+            hasChanged = true;
+        }
+        return hasChanged;
+    }
+}
