@@ -52,6 +52,7 @@ internal class HomeSettingsState(
     val atAGlance: BooleanPrefState,
     val showHotseatQsb: BooleanPrefState,
     val enableMinusOne: BooleanPrefState,
+    val showStatusBar: BooleanPrefState,
     val drawerShowLabels: BooleanPrefState,
     val drawerOpenKeyboard: BooleanPrefState,
     val allAppsThemedIcons: BooleanPrefState,
@@ -107,6 +108,8 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
         showHotseatQsb =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_HOTSEAT_QSB.sharedPrefKey, false),
         enableMinusOne = rememberBooleanPref(prefs, KEY_MINUS_ONE, true),
+        showStatusBar =
+            rememberBooleanPref(prefs, LauncherPrefs.SHOW_STATUS_BAR.sharedPrefKey, true),
         drawerShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DRAWER_LABELS.sharedPrefKey, true),
         drawerOpenKeyboard =
@@ -197,6 +200,14 @@ internal fun HomeScreenSettingsPage() {
                     onCheckedChange = { state.enableMinusOne.set(it) },
                 )
             }
+
+            val statusBarSummary = stringResource(R.string.home_status_bar_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.home_status_bar_title),
+                summary = { statusBarSummary },
+                checked = { state.showStatusBar.value },
+                onCheckedChange = { state.showStatusBar.set(it) },
+            )
         }
 
         if (state.hasSearchApp) {

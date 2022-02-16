@@ -15,6 +15,8 @@
     <string name="at_a_glance_summary">The date and weather, or what comes next, above the icons on the first page</string>
     <string name="at_a_glance_sources_title">What it shows</string>
     <string name="at_a_glance_sources_summary">Weather, calendar, alarms and media, in AlphaSettings</string>
+    <string name="home_status_bar_title">Show status bar</string>
+    <string name="home_status_bar_summary">The clock and status icons above the home screen</string>
     <string name="home_settings_category_gestures">Gestures</string>
     <string name="home_settings_category_search">Search</string>
     <string name="home_settings_category_notifications">Notifications</string>

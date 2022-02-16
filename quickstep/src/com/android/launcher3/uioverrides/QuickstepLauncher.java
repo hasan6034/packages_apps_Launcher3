@@ -106,6 +106,8 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.AnalogClock;
 import android.widget.TextClock;
 import android.window.BackEvent;
@@ -128,6 +130,8 @@ import com.android.launcher3.Flags;
 import com.android.launcher3.GestureNavContract;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefChangeListener;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.LauncherSettings.Favorites;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.QuickstepAccessibilityDelegate;
@@ -160,6 +164,7 @@ import com.android.launcher3.statehandlers.LauncherDepthController;
 import com.android.launcher3.statemanager.StateManager;
 import com.android.launcher3.statemanager.StateManager.AtomicAnimationFactory;
 import com.android.launcher3.statemanager.StateManager.StateHandler;
+import com.android.launcher3.statemanager.StateManager.StateListener;
 import com.android.launcher3.taskbar.TaskbarInteractor;
 import com.android.launcher3.taskbar.TaskbarUiState;
 import com.android.launcher3.taskbar.TaskbarUiStateMonitor;
@@ -308,6 +313,27 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     private boolean mIsOverlayVisible;
 
     private final OverviewChangeListener mOverviewChangeListener = this::onOverviewTargetChanged;
+
+    // Recents always shows the status bar; home hides it when the user turned it off.
+    private final StateListener<LauncherState> mStatusBarStateListener =
+            new StateListener<LauncherState>() {
+                @Override
+                public void onStateTransitionStart(LauncherState toState) {
+                    if (toState == OVERVIEW) {
+                        updateStatusBarVisibility(toState);
+                    }
+                }
+
+                @Override
+                public void onStateTransitionComplete(LauncherState finalState) {
+                    updateStatusBarVisibility(finalState);
+                }
+            };
+    private final LauncherPrefChangeListener mStatusBarPrefListener = key -> {
+        if (LauncherPrefs.SHOW_STATUS_BAR.getSharedPrefKey().equals(key)) {
+            updateStatusBarVisibility(getStateManager().getState());
+        }
+    };
 
     private BubbleFeatureConfig mBubbleFeatureConfig;
 
@@ -646,8 +672,22 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         mHotseatPredictionController.onItemPinnedFromContextMenu();
     }
 
+    private void updateStatusBarVisibility(LauncherState state) {
+        WindowInsetsController controller = getWindow().getDecorView().getWindowInsetsController();
+        if (controller == null) {
+            return;
+        }
+        if (state == OVERVIEW || LauncherPrefs.get(this).get(LauncherPrefs.SHOW_STATUS_BAR)) {
+            controller.show(WindowInsets.Type.statusBars());
+        } else {
+            controller.hide(WindowInsets.Type.statusBars());
+        }
+    }
+
     @Override
     public void onDestroy() {
+        getStateManager().removeStateListener(mStatusBarStateListener);
+        LauncherPrefs.get(this).removeListener(mStatusBarPrefListener, LauncherPrefs.SHOW_STATUS_BAR);
         if (mAppTransitionManager != null) {
             mAppTransitionManager.onActivityDestroyed();
         }
@@ -797,6 +837,9 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         mViewCapture = ViewCaptureFactory.getInstance(this).startCapture(getWindow());
         getWindow().addPrivateFlags(PRIVATE_FLAG_OPTIMIZE_MEASURE);
         QuickstepOnboardingPrefs.setup(this);
+        getStateManager().addStateListener(mStatusBarStateListener);
+        LauncherPrefs.get(this).addListener(mStatusBarPrefListener, LauncherPrefs.SHOW_STATUS_BAR);
+        updateStatusBarVisibility(getStateManager().getState());
         View.setTraceLayoutSteps(TRACE_LAYOUTS);
         View.setTracedRequestLayoutClassClass(TRACE_RELAYOUT_CLASS);
         OverviewComponentObserver.INSTANCE.get(this)
