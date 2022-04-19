@@ -31,6 +31,9 @@
     <string name="drawer_two_line_labels_summary">Long app names wrap instead of being cut off</string>
     <string name="home_allow_rotation_title">Allow home screen rotation</string>
     <string name="home_allow_rotation_summary">Turn to landscape with the phone while auto-rotate is on</string>
+    <string name="home_restart_title">Restart launcher</string>
+    <string name="home_restart_summary">Close the home screen and open it again</string>
+    <string name="home_restarting">Restarting launcher…</string>
     <string name="home_settings_category_gestures">Gestures</string>
     <string name="home_settings_category_pages">Pages</string>
     <string name="home_settings_category_wallpaper">Wallpaper motion</string>

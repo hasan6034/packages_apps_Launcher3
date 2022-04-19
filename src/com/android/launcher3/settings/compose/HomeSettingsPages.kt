@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Vibrator
+import android.widget.Toast
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +28,7 @@ import com.android.launcher3.customization.IconDatabase
 import com.android.launcher3.display.DisplayController
 import com.android.launcher3.glance.AtAGlance
 import com.android.launcher3.graphics.ThemeManager
+import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.widget.dialog.AlertDialogButton
 import com.android.settingslib.spa.widget.dialog.rememberAlertDialogPresenter
@@ -34,11 +36,13 @@ import com.android.settingslib.spa.widget.preference.Preference
 import com.android.settingslib.spa.widget.preference.PreferenceModel
 import com.android.settingslib.spa.widget.scaffold.RegularScaffold
 import com.android.settingslib.spa.widget.ui.Category
+import kotlin.system.exitProcess
 
 internal const val KEY_MINUS_ONE = "pref_enable_minus_one"
 private const val ACTION_AT_A_GLANCE_SOURCES = "com.alpha.settings.action.AT_A_GLANCE"
 private const val SEARCH_PACKAGE = "com.google.android.googlequicksearchbox"
 private const val SUGGESTIONS_PACKAGE = "com.google.android.as"
+private const val RESTART_DELAY_MS = 100L
 
 /** The launcher's options as the pages and the top level's summaries read them. */
 internal class HomeSettingsState(
@@ -480,6 +484,22 @@ internal fun GeneralSettingsPage() {
                     )
                 }
             }
+        }
+
+        Category {
+            val restartSummary = stringResource(R.string.home_restart_summary)
+            Preference(
+                model = object : PreferenceModel {
+                    override val title = stringResource(R.string.home_restart_title)
+                    override val summary = { restartSummary }
+                    override val onClick = {
+                        Toast.makeText(context, R.string.home_restarting, Toast.LENGTH_SHORT)
+                            .show()
+                        MAIN_EXECUTOR.handler.postDelayed({ exitProcess(0) }, RESTART_DELAY_MS)
+                        Unit
+                    }
+                }
+            )
         }
     }
 }

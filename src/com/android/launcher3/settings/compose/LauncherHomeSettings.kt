@@ -195,24 +195,22 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
                     activity.startActivity(Intent(activity, TrustAppsActivity::class.java))
                 }
             }
-            if (state.hasSuggestionsApp || state.canAllowRotation) {
-                val suggestions = stringResource(R.string.pref_suggestions_title)
-                val rotation = stringResource(R.string.home_settings_summary_rotation)
-                PageRow(
-                    Icons.Outlined.Tune,
-                    stringResource(R.string.home_settings_page_general),
-                    {
-                        listOfNotNull(
-                                suggestions.takeIf { state.hasSuggestionsApp },
-                                rotation.takeIf {
-                                    state.canAllowRotation && state.allowRotation.value
-                                },
-                            )
-                            .joinToString(SUMMARY_SEPARATOR)
-                    },
-                ) {
-                    navController.navigate(ROUTE_GENERAL)
-                }
+            val suggestions = stringResource(R.string.pref_suggestions_title)
+            val rotation = stringResource(R.string.home_settings_summary_rotation)
+            PageRow(
+                Icons.Outlined.Tune,
+                stringResource(R.string.home_settings_page_general),
+                {
+                    listOfNotNull(
+                            suggestions.takeIf { state.hasSuggestionsApp },
+                            rotation.takeIf {
+                                state.canAllowRotation && state.allowRotation.value
+                            },
+                        )
+                        .joinToString(SUMMARY_SEPARATOR)
+                },
+            ) {
+                navController.navigate(ROUTE_GENERAL)
             }
         }
 
