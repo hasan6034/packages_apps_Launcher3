@@ -54,6 +54,7 @@ internal class HomeSettingsState(
     val enableMinusOne: BooleanPrefState,
     val showStatusBar: BooleanPrefState,
     val autoHideDots: BooleanPrefState,
+    val wallpaperScrolling: BooleanPrefState,
     val drawerShowLabels: BooleanPrefState,
     val drawerOpenKeyboard: BooleanPrefState,
     val allAppsThemedIcons: BooleanPrefState,
@@ -113,6 +114,8 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_STATUS_BAR.sharedPrefKey, true),
         autoHideDots =
             rememberBooleanPref(prefs, LauncherPrefs.AUTO_HIDE_DOTS.sharedPrefKey, true),
+        wallpaperScrolling =
+            rememberBooleanPref(prefs, LauncherPrefs.WALLPAPER_SCROLLING.sharedPrefKey, true),
         drawerShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DRAWER_LABELS.sharedPrefKey, true),
         drawerOpenKeyboard =
@@ -232,6 +235,16 @@ internal fun HomeScreenSettingsPage() {
                 summary = { dotsSummary },
                 checked = { state.autoHideDots.value },
                 onCheckedChange = { state.autoHideDots.set(it) },
+            )
+        }
+
+        Category(title = stringResource(R.string.home_settings_category_wallpaper)) {
+            val scrollingSummary = stringResource(R.string.home_wallpaper_scrolling_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.home_wallpaper_scrolling_title),
+                summary = { scrollingSummary },
+                checked = { state.wallpaperScrolling.value },
+                onCheckedChange = { state.wallpaperScrolling.set(it) },
             )
         }
 

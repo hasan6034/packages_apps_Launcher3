@@ -18,13 +18,15 @@ import androidx.annotation.AnyThread;
 import androidx.annotation.WorkerThread;
 
 import com.android.app.animation.Interpolators;
+import com.android.launcher3.LauncherPrefChangeListener;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.Workspace;
 
 /**
  * Utility class to handle wallpaper scrolling along with workspace.
  */
-public class WallpaperOffsetInterpolator {
+public class WallpaperOffsetInterpolator implements LauncherPrefChangeListener {
 
     private static final int[] sTempInt = new int[2];
     private static final String TAG = "WPOffsetInterpolator";
@@ -45,6 +47,8 @@ public class WallpaperOffsetInterpolator {
 
     private boolean mLockedToDefaultPage;
     private int mNumScreens;
+
+    private boolean mAllowScrolling = true;
 
     public WallpaperOffsetInterpolator(Workspace<?> workspace) {
         mContext = workspace.getContext();
@@ -76,7 +80,7 @@ public class WallpaperOffsetInterpolator {
 
         // To match the default wallpaper behavior in the system, we default to either the left
         // or right edge on initialization
-        if (mLockedToDefaultPage || numScrollableScreens <= 1) {
+        if (!mAllowScrolling || mLockedToDefaultPage || numScrollableScreens <= 1) {
             out[0] =  mIsRtl ? 1 : 0;
             return;
         }
@@ -204,6 +208,7 @@ public class WallpaperOffsetInterpolator {
         mWindowToken = token;
         if (mWindowToken == null && mRegistered) {
             mWallpaperChangeReceiver.close();
+            LauncherPrefs.get(mContext).removeListener(this, LauncherPrefs.WALLPAPER_SCROLLING);
             mRegistered = false;
         } else if (mWindowToken != null && !mRegistered) {
             mWallpaperChangeReceiver.register(
@@ -211,7 +216,17 @@ public class WallpaperOffsetInterpolator {
                     0 /* flags */,
                     null /* permission */,
                     this::onWallpaperChanged);
+            LauncherPrefs.get(mContext).addListener(this, LauncherPrefs.WALLPAPER_SCROLLING);
+            mAllowScrolling = LauncherPrefs.get(mContext).get(LauncherPrefs.WALLPAPER_SCROLLING);
             mRegistered = true;
+        }
+    }
+
+    @Override
+    public void onPrefChanged(String key) {
+        if (LauncherPrefs.WALLPAPER_SCROLLING.getSharedPrefKey().equals(key)) {
+            mAllowScrolling = LauncherPrefs.get(mContext).get(LauncherPrefs.WALLPAPER_SCROLLING);
+            syncWithScroll();
         }
     }
 
