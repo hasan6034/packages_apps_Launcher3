@@ -47,6 +47,7 @@ internal class HomeSettingsState(
     val hasSuggestionsApp: Boolean,
     val workspaceLock: BooleanPrefState,
     val sleepGesture: BooleanPrefState,
+    val sleepGestureHaptic: BooleanPrefState,
     val addIconToHome: BooleanPrefState,
     val desktopShowLabels: BooleanPrefState,
     val atAGlance: BooleanPrefState,
@@ -100,6 +101,8 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
         hasSuggestionsApp = rememberPackageEnabled(context, SUGGESTIONS_PACKAGE),
         workspaceLock = rememberBooleanPref(prefs, LauncherPrefs.WORKSPACE_LOCK.sharedPrefKey, false),
         sleepGesture = rememberBooleanPref(prefs, LauncherPrefs.SLEEP_GESTURE.sharedPrefKey, false),
+        sleepGestureHaptic =
+            rememberBooleanPref(prefs, LauncherPrefs.SLEEP_GESTURE_HAPTIC.sharedPrefKey, true),
         addIconToHome = rememberBooleanPref(prefs, SessionCommitReceiver.ADD_ICON_PREFERENCE_KEY, true),
         desktopShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DESKTOP_LABELS.sharedPrefKey, true),
@@ -278,6 +281,15 @@ internal fun HomeScreenSettingsPage() {
                 checked = { state.sleepGesture.value },
                 onCheckedChange = { state.sleepGesture.set(it) },
             )
+            if (state.sleepGesture.value) {
+                val hapticSummary = stringResource(R.string.home_sleep_gesture_haptic_summary)
+                LauncherSwitchItem(
+                    title = stringResource(R.string.home_sleep_gesture_haptic_title),
+                    summary = { hapticSummary },
+                    checked = { state.sleepGestureHaptic.value },
+                    onCheckedChange = { state.sleepGestureHaptic.set(it) },
+                )
+            }
         }
     }
 }

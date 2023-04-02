@@ -25,6 +25,8 @@
     <string name="home_short_parallax_summary">Cross the full width even with only two or three pages</string>
     <string name="home_single_page_center_title">Centre a single page</string>
     <string name="home_single_page_center_summary">With one page, show the middle of the wallpaper</string>
+    <string name="home_sleep_gesture_haptic_title">Vibrate on double tap</string>
+    <string name="home_sleep_gesture_haptic_summary">A short buzz as the screen turns off</string>
     <string name="home_settings_category_gestures">Gestures</string>
     <string name="home_settings_category_pages">Pages</string>
     <string name="home_settings_category_wallpaper">Wallpaper motion</string>
