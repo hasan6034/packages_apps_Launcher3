@@ -21,6 +21,10 @@
     <string name="home_auto_hide_dots_summary">Fade the dots out when you stop swiping between pages</string>
     <string name="home_wallpaper_scrolling_title">Scroll the wallpaper</string>
     <string name="home_wallpaper_scrolling_summary">Slide the wallpaper as you swipe between pages</string>
+    <string name="home_short_parallax_title">Use the whole wallpaper</string>
+    <string name="home_short_parallax_summary">Cross the full width even with only two or three pages</string>
+    <string name="home_single_page_center_title">Centre a single page</string>
+    <string name="home_single_page_center_summary">With one page, show the middle of the wallpaper</string>
     <string name="home_settings_category_gestures">Gestures</string>
     <string name="home_settings_category_pages">Pages</string>
     <string name="home_settings_category_wallpaper">Wallpaper motion</string>

@@ -55,6 +55,8 @@ internal class HomeSettingsState(
     val showStatusBar: BooleanPrefState,
     val autoHideDots: BooleanPrefState,
     val wallpaperScrolling: BooleanPrefState,
+    val shortParallax: BooleanPrefState,
+    val centerSinglePage: BooleanPrefState,
     val drawerShowLabels: BooleanPrefState,
     val drawerOpenKeyboard: BooleanPrefState,
     val allAppsThemedIcons: BooleanPrefState,
@@ -116,6 +118,10 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
             rememberBooleanPref(prefs, LauncherPrefs.AUTO_HIDE_DOTS.sharedPrefKey, true),
         wallpaperScrolling =
             rememberBooleanPref(prefs, LauncherPrefs.WALLPAPER_SCROLLING.sharedPrefKey, true),
+        shortParallax =
+            rememberBooleanPref(prefs, LauncherPrefs.SHORT_PARALLAX.sharedPrefKey, false),
+        centerSinglePage =
+            rememberBooleanPref(prefs, LauncherPrefs.SINGLE_PAGE_CENTER.sharedPrefKey, false),
         drawerShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DRAWER_LABELS.sharedPrefKey, true),
         drawerOpenKeyboard =
@@ -246,6 +252,22 @@ internal fun HomeScreenSettingsPage() {
                 checked = { state.wallpaperScrolling.value },
                 onCheckedChange = { state.wallpaperScrolling.set(it) },
             )
+            if (state.wallpaperScrolling.value) {
+                val parallaxSummary = stringResource(R.string.home_short_parallax_summary)
+                LauncherSwitchItem(
+                    title = stringResource(R.string.home_short_parallax_title),
+                    summary = { parallaxSummary },
+                    checked = { state.shortParallax.value },
+                    onCheckedChange = { state.shortParallax.set(it) },
+                )
+                val centerSummary = stringResource(R.string.home_single_page_center_summary)
+                LauncherSwitchItem(
+                    title = stringResource(R.string.home_single_page_center_title),
+                    summary = { centerSummary },
+                    checked = { state.centerSinglePage.value },
+                    onCheckedChange = { state.centerSinglePage.set(it) },
+                )
+            }
         }
 
         Category(title = stringResource(R.string.home_settings_category_gestures)) {
