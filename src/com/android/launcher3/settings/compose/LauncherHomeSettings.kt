@@ -129,6 +129,7 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     val searchBar = stringResource(R.string.home_settings_summary_search_bar)
     val googleApp = stringResource(R.string.home_settings_summary_google_app)
     val labels = stringResource(R.string.home_settings_summary_labels)
+    val twoLineLabels = stringResource(R.string.home_settings_summary_two_line_labels)
     val themed = stringResource(R.string.home_settings_summary_themed)
     val swipeSearch = stringResource(R.string.home_settings_summary_swipe_search)
     val homeSummary = {
@@ -143,7 +144,8 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     }
     val drawerSummary = {
         listOfNotNull(
-                labels.takeIf { state.drawerShowLabels.value },
+                (if (state.drawerTwoLineLabels.value) twoLineLabels else labels)
+                    .takeIf { state.drawerShowLabels.value },
                 themed.takeIf { state.allAppsThemedIcons.value },
                 swipeSearch.takeIf { state.drawerOpenKeyboard.value },
             )

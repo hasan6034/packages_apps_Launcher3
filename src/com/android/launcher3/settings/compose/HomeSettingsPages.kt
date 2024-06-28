@@ -61,6 +61,7 @@ internal class HomeSettingsState(
     val shortParallax: BooleanPrefState,
     val centerSinglePage: BooleanPrefState,
     val drawerShowLabels: BooleanPrefState,
+    val drawerTwoLineLabels: BooleanPrefState,
     val drawerOpenKeyboard: BooleanPrefState,
     val allAppsThemedIcons: BooleanPrefState,
     val homeThemedIcons: HomeThemedIconsState,
@@ -133,6 +134,14 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
             rememberBooleanPref(prefs, LauncherPrefs.SINGLE_PAGE_CENTER.sharedPrefKey, false),
         drawerShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DRAWER_LABELS.sharedPrefKey, true),
+        drawerTwoLineLabels =
+            rememberBooleanPref(
+                prefs,
+                LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE.sharedPrefKey,
+                remember(context) {
+                    LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE.defaultValueFromContext(context)
+                },
+            ),
         drawerOpenKeyboard =
             rememberBooleanPref(prefs, LauncherPrefs.DRAWER_OPEN_KEYBOARD.sharedPrefKey, false),
         allAppsThemedIcons =
@@ -311,6 +320,16 @@ internal fun AppDrawerSettingsPage() {
                 checked = { state.drawerShowLabels.value },
                 onCheckedChange = { state.drawerShowLabels.set(it) },
             )
+
+            if (state.drawerShowLabels.value) {
+                val twoLineSummary = stringResource(R.string.drawer_two_line_labels_summary)
+                LauncherSwitchItem(
+                    title = stringResource(R.string.drawer_two_line_labels_title),
+                    summary = { twoLineSummary },
+                    checked = { state.drawerTwoLineLabels.value },
+                    onCheckedChange = { state.drawerTwoLineLabels.set(it) },
+                )
+            }
 
             val themedSummary = stringResource(R.string.pref_themed_icons_summary)
             LauncherSwitchItem(
