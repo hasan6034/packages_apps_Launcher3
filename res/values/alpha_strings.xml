@@ -17,7 +17,10 @@
     <string name="at_a_glance_sources_summary">Weather, calendar, alarms and media, in AlphaSettings</string>
     <string name="home_status_bar_title">Show status bar</string>
     <string name="home_status_bar_summary">The clock and status icons above the home screen</string>
+    <string name="home_auto_hide_dots_title">Auto-hide page dots</string>
+    <string name="home_auto_hide_dots_summary">Fade the dots out when you stop swiping between pages</string>
     <string name="home_settings_category_gestures">Gestures</string>
+    <string name="home_settings_category_pages">Pages</string>
     <string name="home_settings_category_search">Search</string>
     <string name="home_settings_category_notifications">Notifications</string>
     <string name="home_settings_page_general">General</string>

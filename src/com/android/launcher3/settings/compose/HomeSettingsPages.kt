@@ -53,6 +53,7 @@ internal class HomeSettingsState(
     val showHotseatQsb: BooleanPrefState,
     val enableMinusOne: BooleanPrefState,
     val showStatusBar: BooleanPrefState,
+    val autoHideDots: BooleanPrefState,
     val drawerShowLabels: BooleanPrefState,
     val drawerOpenKeyboard: BooleanPrefState,
     val allAppsThemedIcons: BooleanPrefState,
@@ -110,6 +111,8 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
         enableMinusOne = rememberBooleanPref(prefs, KEY_MINUS_ONE, true),
         showStatusBar =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_STATUS_BAR.sharedPrefKey, true),
+        autoHideDots =
+            rememberBooleanPref(prefs, LauncherPrefs.AUTO_HIDE_DOTS.sharedPrefKey, true),
         drawerShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DRAWER_LABELS.sharedPrefKey, true),
         drawerOpenKeyboard =
@@ -220,6 +223,16 @@ internal fun HomeScreenSettingsPage() {
                     onCheckedChange = { state.showHotseatQsb.set(it) },
                 )
             }
+        }
+
+        Category(title = stringResource(R.string.home_settings_category_pages)) {
+            val dotsSummary = stringResource(R.string.home_auto_hide_dots_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.home_auto_hide_dots_title),
+                summary = { dotsSummary },
+                checked = { state.autoHideDots.value },
+                onCheckedChange = { state.autoHideDots.set(it) },
+            )
         }
 
         Category(title = stringResource(R.string.home_settings_category_gestures)) {

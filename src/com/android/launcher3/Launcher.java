@@ -50,6 +50,7 @@ import static com.android.launcher3.LauncherConstants.TraceEvents.ON_RESUME_EVT;
 import static com.android.launcher3.LauncherConstants.TraceEvents.ON_START_EVT;
 import static com.android.launcher3.LauncherConstants.TraceEvents.SINGLE_TRACE_COOKIE;
 import static com.android.launcher3.LauncherModel.useModelRepositoryBinding;
+import static com.android.launcher3.LauncherPrefs.AUTO_HIDE_DOTS;
 import static com.android.launcher3.LauncherPrefs.DRAWER_OPEN_KEYBOARD;
 import static com.android.launcher3.LauncherPrefs.FIXED_LANDSCAPE_MODE;
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_ALL_APPS;
@@ -1037,9 +1038,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             mWorkspace.showPageIndicatorAtCurrentScroll();
             mWorkspace.setClipChildren(false);
         }
-        // When multiple pages are visible or desktop devices, show persistent page indicator
-        mWorkspace.getPageIndicator().setShouldAutoHide(!state.hasFlag(FLAG_MULTI_PAGE)
-                && !shouldEnableMouseInteractionChanges(mWorkspace.getContext()));
+        updatePageIndicatorAutoHide(state);
 
         mPrevLauncherState = mStateManager.getCurrentStableState();
         if (mPrevLauncherState != state && ALL_APPS.equals(state)
@@ -1208,8 +1207,8 @@ public class Launcher extends StatefulActivity<LauncherState>
         mDropTargetBar.setup(mDragController);
         mAllAppsController.setupViews(mScrimView, mAppsView);
 
-        mWorkspace.getPageIndicator().setShouldAutoHide(
-                !shouldEnableMouseInteractionChanges(mWorkspace.getContext()));
+        updatePageIndicatorAutoHide(mStateManager.getState());
+        LauncherPrefs.get(this).addListener(mPageIndicatorPrefListener, AUTO_HIDE_DOTS);
         mWorkspace.getPageIndicator().setPaintColor(Themes.getAttrBoolean(
                 this, R.attr.isWorkspaceDarkText) ? Color.BLACK : Color.WHITE);
 
@@ -1402,6 +1401,19 @@ public class Launcher extends StatefulActivity<LauncherState>
 
     private final ScreenOnListener mScreenOnListener = this::onScreenOnChanged;
 
+    private final LauncherPrefChangeListener mPageIndicatorPrefListener = key -> {
+        if (AUTO_HIDE_DOTS.getSharedPrefKey().equals(key)) {
+            updatePageIndicatorAutoHide(mStateManager.getState());
+        }
+    };
+
+    private void updatePageIndicatorAutoHide(LauncherState state) {
+        // When multiple pages are visible or desktop devices, show persistent page indicator
+        mWorkspace.getPageIndicator().setShouldAutoHide(LauncherPrefs.get(this).get(AUTO_HIDE_DOTS)
+                && !state.hasFlag(FLAG_MULTI_PAGE)
+                && !shouldEnableMouseInteractionChanges(mWorkspace.getContext()));
+    }
+
     @Override
     public void onDetachedFromWindow() {
         super.onDetachedFromWindow();
@@ -1588,6 +1600,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             mNaturalScrollingChangedSafeCloseable = null;
         }
         ScreenOnTracker.INSTANCE.get(this).removeListener(mScreenOnListener);
+        LauncherPrefs.get(this).removeListener(mPageIndicatorPrefListener, AUTO_HIDE_DOTS);
 
         mModel.removeCallbacks(modelCallbacks);
         mRotationHelper.destroy();
