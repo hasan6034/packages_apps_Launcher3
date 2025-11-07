@@ -8,6 +8,7 @@ package com.android.launcher3.settings.compose
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Vibrator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +46,7 @@ internal class HomeSettingsState(
     val gridChoices: List<GridChoice>,
     val hasSearchApp: Boolean,
     val hasSuggestionsApp: Boolean,
+    val hasVibrator: Boolean,
     val workspaceLock: BooleanPrefState,
     val sleepGesture: BooleanPrefState,
     val sleepGestureHaptic: BooleanPrefState,
@@ -99,6 +101,10 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
         gridChoices = rememberGridChoices(context),
         hasSearchApp = rememberPackageEnabled(context, SEARCH_PACKAGE),
         hasSuggestionsApp = rememberPackageEnabled(context, SUGGESTIONS_PACKAGE),
+        hasVibrator =
+            remember(context) {
+                context.getSystemService(Vibrator::class.java)?.hasVibrator() == true
+            },
         workspaceLock = rememberBooleanPref(prefs, LauncherPrefs.WORKSPACE_LOCK.sharedPrefKey, false),
         sleepGesture = rememberBooleanPref(prefs, LauncherPrefs.SLEEP_GESTURE.sharedPrefKey, false),
         sleepGestureHaptic =
@@ -281,7 +287,7 @@ internal fun HomeScreenSettingsPage() {
                 checked = { state.sleepGesture.value },
                 onCheckedChange = { state.sleepGesture.set(it) },
             )
-            if (state.sleepGesture.value) {
+            if (state.sleepGesture.value && state.hasVibrator) {
                 val hapticSummary = stringResource(R.string.home_sleep_gesture_haptic_summary)
                 LauncherSwitchItem(
                     title = stringResource(R.string.home_sleep_gesture_haptic_title),
