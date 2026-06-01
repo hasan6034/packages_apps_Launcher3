@@ -23,6 +23,7 @@ import android.content.pm.ComponentInfo;
 import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.UserHandle;
 import android.text.TextUtils;
@@ -87,7 +88,9 @@ public class LauncherIconProvider extends IconProvider {
         if (icon == null) {
             return fallback.get();
         }
-        icon.setChangingConfigurations(icon.getChangingConfigurations() | CONFIG_HINT_NO_WRAP);
+        if (!(icon instanceof AdaptiveIconDrawable)) {
+            icon.setChangingConfigurations(icon.getChangingConfigurations() | CONFIG_HINT_NO_WRAP);
+        }
         return icon;
     }
 
