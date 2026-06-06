@@ -17,4 +17,8 @@
     <string name="icon_pack_open_app_title">Open icon pack app</string>
     <string name="icon_shape_reshape_pack_title">Fit icon pack icons to shape</string>
     <string name="icon_shape_reshape_pack_summary">Place icon pack icons on a matching background in the selected icon shape</string>
+
+    <!-- Rename app shortcut -->
+    <string name="rename_app_label">Rename app</string>
+    <string name="rename_app_reset">Reset</string>
 </resources>
