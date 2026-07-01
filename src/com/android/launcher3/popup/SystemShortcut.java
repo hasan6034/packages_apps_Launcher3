@@ -29,6 +29,7 @@ import androidx.annotation.Nullable;
 
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.AbstractFloatingViewHelper;
+import com.android.launcher3.BaseActivity;
 import com.android.launcher3.DropTargetHandler;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherModel;
@@ -42,9 +43,12 @@ import com.android.launcher3.dagger.LauncherComponentProvider;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
+import com.android.launcher3.customization.IconDatabase;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesRenameDialogViewModel;
+import com.android.launcher3.icons.pack.IconPackManager;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.pm.UserCache;
+import com.android.launcher3.settings.compose.CustomIconPickerActivity;
 import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.util.ActivityOptionsWrapper;
 import com.android.launcher3.util.ApiWrapper;
@@ -659,6 +663,41 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
             dismissTaskMenuView();
             new Dialog<>(mTarget,
                     HomeScreenFilesRenameDialogViewModel.forApp(mTarget, mItemInfo)).show();
+        }
+    }
+
+    public static final Factory<ActivityContext> CUSTOM_ICON =
+            (activity, itemInfo, originalView) -> {
+                if (!(activity instanceof BaseActivity)
+                        || itemInfo.itemType != LauncherSettings.Favorites.ITEM_TYPE_APPLICATION
+                        || itemInfo.getComponentKey() == null) {
+                    return null;
+                }
+                Context context = activity.asContext();
+                ComponentKey key = itemInfo.getComponentKey();
+                if (IconPackManager.get(context).getProviderNames().isEmpty()
+                        && !IconDatabase.hasComponentOverride(context, key)) {
+                    return null;
+                }
+                return new CustomIcon<>(activity, itemInfo, originalView);
+            };
+
+    public static class CustomIcon<T extends ActivityContext> extends SystemShortcut<T> {
+        public CustomIcon(T target, ItemInfo itemInfo, @NonNull View originalView) {
+            super(R.drawable.ic_palette, R.string.app_info_custom_icon_title, target,
+                    itemInfo, originalView);
+        }
+
+        @Override
+        public void onClick(View view) {
+            dismissTaskMenuView();
+            ComponentKey key = mItemInfo.getComponentKey();
+            if (key == null) {
+                return;
+            }
+            Context context = mTarget.asContext();
+            context.startActivity(
+                    CustomIconPickerActivity.createIntent(context, key, mItemInfo.title));
         }
     }
 }

@@ -20,8 +20,10 @@ import com.android.launcher3.util.ComponentKey;
 import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -185,10 +187,42 @@ public class IconPackManager extends BroadcastReceiver {
     public IconResolver resolve(ComponentKey key) {
         String packPackage = IconDatabase.getByComponent(mContext, key);
         if (mProviders.containsKey(packPackage)) {
+            try {
+                IconPack pack = mProviders.get(packPackage);
+                if (pack == null) {
+                    return null;
+                }
+                IconPack.Data data = pack.getData(mContext.getPackageManager());
+                String explicitDrawable =
+                        IconDatabase.getExplicitDrawableForComponent(mContext, key);
+                if (explicitDrawable != null) {
+                    int drawableId = mContext.getPackageManager()
+                            .getResourcesForApplication(packPackage)
+                            .getIdentifier(explicitDrawable, "drawable", packPackage);
+                    if (drawableId != 0) {
+                        return new IconResolverExternal(mContext.getPackageManager(),
+                                pack.getAi(), drawableId,
+                                data.calendarPrefix.get(key.componentName),
+                                data.clockMetadata.get(drawableId));
+                    }
+                }
+            } catch (PackageManager.NameNotFoundException | XmlPullParserException | IOException ignored) {
+            }
             return resolveForPack(packPackage, key);
         } else if (!packPackage.isEmpty()) {
             IconDatabase.resetForComponent(mContext, key);
         }
         return null;
+    }
+
+    public List<IconPack.IconEntry> getAllIconEntries(String packPackage) {
+        IconPack pack = mProviders.get(packPackage);
+        if (pack == null) return Collections.emptyList();
+        try {
+            return pack.getAllIconEntries(mContext.getPackageManager());
+        } catch (PackageManager.NameNotFoundException | XmlPullParserException | IOException e) {
+            Log.e(TAG, "Failed to enumerate icons in pack " + packPackage, e);
+            return Collections.emptyList();
+        }
     }
 }

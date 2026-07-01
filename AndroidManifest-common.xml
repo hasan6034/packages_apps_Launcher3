@@ -151,6 +151,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="com.android.launcher3.settings.compose.CustomIconPickerActivity"
+            android:label="@string/app_info_custom_icon_title"
+            android:theme="@style/Theme.SpaLib"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:autoRemoveFromRecents="true" />
+
         <provider
             android:name="com.android.launcher3.testing.TestInformationProvider"
             android:authorities="${applicationId}.TestInfo"

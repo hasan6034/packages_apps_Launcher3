@@ -21,4 +21,9 @@
     <!-- Rename app shortcut -->
     <string name="rename_app_label">Rename app</string>
     <string name="rename_app_reset">Reset</string>
+
+    <!-- Custom icon -->
+    <string name="app_info_custom_icon_title">Custom icon</string>
+    <string name="icon_picker_search_hint">Search icons</string>
+    <string name="icon_picker_empty">No icons found</string>
 </resources>

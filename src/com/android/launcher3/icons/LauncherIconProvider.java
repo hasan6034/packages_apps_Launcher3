@@ -90,7 +90,7 @@ public class LauncherIconProvider extends IconProvider {
             return fallback.get();
         }
         if (!(icon instanceof AdaptiveIconDrawable)) {
-            if (!IconDatabase.VALUE_DEFAULT.equals(IconDatabase.getGlobal(mContext))
+            if (!IconDatabase.VALUE_DEFAULT.equals(IconDatabase.getByComponent(mContext, key))
                     && LauncherPrefs.get(mContext).get(ThemeManager.PREF_RESHAPE_PACK_ICONS)) {
                 return PackIconWrapper.wrap(icon);
             }
