@@ -38,7 +38,6 @@ import android.os.Binder;
 import android.os.Trace;
 import android.util.Log;
 import android.view.AttachedSurfaceControl;
-import android.view.CrossWindowBlurListeners;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.SurfaceControl;
@@ -60,6 +59,7 @@ import com.android.launcher3.taskbar.TaskbarBootAppContext;
 import com.android.launcher3.taskbar.TaskbarControllers;
 import com.android.launcher3.taskbar.bubbles.BubbleActivityStarter;
 import com.android.launcher3.taskbar.bubbles.BubbleActivityStarter.Listener;
+import com.android.launcher3.util.WindowBlurState;
 import com.android.systemui.shared.system.BlurUtils;
 import com.android.systemui.shared.system.TaskStackChangeListener;
 import com.android.systemui.shared.system.TaskStackChangeListeners;
@@ -333,7 +333,7 @@ public final class TaskbarOverlayController
             radius = 0;
             // intentionally falling through in case a non-0 blur was previously set.
         }
-        if (!CrossWindowBlurListeners.getInstance().isCrossWindowBlurEnabled()) {
+        if (!WindowBlurState.getInstance(mWindowContext).getValue()) {
             Log.d(TAG, "setBackgroundBlurRadius: disabled, setting to 0");
             radius = 0;
             // intentionally falling through in case a non-0 blur was previously set.

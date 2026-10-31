@@ -17,7 +17,9 @@
 package com.android.launcher3.dagger
 
 import android.annotation.ElapsedRealtimeLong
+import android.content.ComponentCallbacks
 import android.content.Context
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.SystemClock
 import android.uilatencystats.UiLatencyStatsManager
@@ -231,13 +233,30 @@ object StaticObjectModule {
     @JvmStatic
     @LauncherAppSingleton
     @Named(WINDOW_BLUR_STATE)
-    fun provideWindowBlurState(lifecycle: DaggerSingletonTracker): ListenableRef<Boolean> {
+    fun provideWindowBlurState(
+        @ApplicationContext ctx: Context,
+        lifecycle: DaggerSingletonTracker,
+    ): ListenableRef<Boolean> {
         val blurListeners = CrossWindowBlurListeners.getInstance()
-        val value = MutableListenableRef(blurListeners.isCrossWindowBlurEnabled)
+        fun styleBlurs() = ctx.resources.getBoolean(R.bool.alpha_style_blur)
+        val value = MutableListenableRef(blurListeners.isCrossWindowBlurEnabled && styleBlurs())
 
-        val callback = Consumer<Boolean> { value.dispatchValue(it) }
+        val callback = Consumer<Boolean> { value.dispatchValue(it && styleBlurs()) }
         blurListeners.addListener(IMMEDIATE_EXECUTOR, callback)
         lifecycle.addCloseable { blurListeners.removeListener(callback) }
+
+        // A style change reaches the launcher as a configuration change.
+        val styleCallback =
+            object : ComponentCallbacks {
+                override fun onConfigurationChanged(newConfig: Configuration) {
+                    val enabled = blurListeners.isCrossWindowBlurEnabled && styleBlurs()
+                    if (enabled != value.value) value.dispatchValue(enabled)
+                }
+
+                override fun onLowMemory() {}
+            }
+        ctx.registerComponentCallbacks(styleCallback)
+        lifecycle.addCloseable { ctx.unregisterComponentCallbacks(styleCallback) }
         return value.asListenable()
     }
 

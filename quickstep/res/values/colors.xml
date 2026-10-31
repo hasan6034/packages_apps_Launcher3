@@ -24,6 +24,9 @@
     <color name="all_apps_prediction_row_separator_dark">#3cffffff</color>
     <color name="blur_shade_panel_fg">@androidprv:color/shade_panel_fg</color>
     <color name="blur_shade_panel_bg">@androidprv:color/shade_panel_bg</color>
+    <color name="all_apps_bottom_sheet_blur_fallback">@androidprv:color/alpha_role_page</color>
+    <color name="widget_picker_blur_fallback_light">@androidprv:color/alpha_role_panel</color>
+    <color name="widget_picker_blur_fallback_dark">@androidprv:color/alpha_role_panel</color>
 
     <!-- Taskbar -->
     <color name="taskbar_nav_icon_selection_ripple">#E0E0E0</color>
