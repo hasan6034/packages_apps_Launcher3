@@ -30,6 +30,7 @@ import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.Log;
 
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.customization.IconDatabase;
@@ -89,6 +90,10 @@ public class LauncherIconProvider extends IconProvider {
             return fallback.get();
         }
         if (!(icon instanceof AdaptiveIconDrawable)) {
+            if (!IconDatabase.VALUE_DEFAULT.equals(IconDatabase.getGlobal(mContext))
+                    && LauncherPrefs.get(mContext).get(ThemeManager.PREF_RESHAPE_PACK_ICONS)) {
+                return PackIconWrapper.wrap(icon);
+            }
             icon.setChangingConfigurations(icon.getChangingConfigurations() | CONFIG_HINT_NO_WRAP);
         }
         return icon;
@@ -98,11 +103,14 @@ public class LauncherIconProvider extends IconProvider {
     public void updateSystemState() {
         super.updateSystemState();
         String iconPack = IconDatabase.getGlobal(mContext);
+        boolean reshape = LauncherPrefs.get(mContext).get(ThemeManager.PREF_RESHAPE_PACK_ICONS);
         mSystemState = mSystemState
                 .withTheme(
                         mThemeManager.getIconState().getThemeCode(),
                         mThemeManager.getIconState().isCircle())
-                .withAdditionalValues(iconPack != null ? iconPack : "");
+                .withAdditionalValues(
+                        iconPack != null ? iconPack : "",
+                        reshape ? "reshape" : "raw");
     }
 
     private Map<String, ThemeData> getThemedIconMap() {

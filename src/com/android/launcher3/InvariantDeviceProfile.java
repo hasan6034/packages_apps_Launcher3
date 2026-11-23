@@ -149,6 +149,7 @@ public class InvariantDeviceProfile {
     public float[] iconSize;
     public float[] iconTextSize;
     public String iconPack;
+    public boolean reshapePackIcons;
     public int iconBitmapSize;
     public int fillResIconDpi;
     public @DeviceType int deviceType;
@@ -313,7 +314,8 @@ public class InvariantDeviceProfile {
                     SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key) ||
                     SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key) ||
                     SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key) ||
-                    IconDatabase.KEY_ICON_PACK.equals(key)) {
+                    IconDatabase.KEY_ICON_PACK.equals(key) ||
+                    ThemeManager.PREF_RESHAPE_PACK_ICONS.getSharedPrefKey().equals(key)) {
                 onConfigChanged();
             }
         };
@@ -450,6 +452,7 @@ public class InvariantDeviceProfile {
             maxIconSize = Math.max(maxIconSize, iconSize[i]);
         }
         iconPack = IconDatabase.getGlobal(context);
+        reshapePackIcons = mPrefs.get(ThemeManager.PREF_RESHAPE_PACK_ICONS);
         iconBitmapSize = ResourceUtils.pxFromDp(maxIconSize, metrics);
 
         fillResIconDpi = getLauncherIconDensity(iconBitmapSize);
@@ -570,8 +573,8 @@ public class InvariantDeviceProfile {
     private Object[] toModelState() {
         return new Object[]{
                 numColumns, numRows, numSearchContainerColumns, numDatabaseHotseatIcons,
-                iconPack, iconBitmapSize, fillResIconDpi, numDatabaseAllAppsColumns, dbFile,
-                mLocale};
+                iconPack, reshapePackIcons, iconBitmapSize, fillResIconDpi,
+                numDatabaseAllAppsColumns, dbFile, mLocale};
     }
 
     /** Updates IDP using the provided context. Notifies listeners of change. */
