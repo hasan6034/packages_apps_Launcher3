@@ -38,6 +38,7 @@ import androidx.navigation.compose.rememberNavController
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.LauncherFiles
 import com.android.launcher3.LauncherPrefs
+import com.android.launcher3.graphics.ThemeManager
 import com.android.launcher3.R
 import com.android.launcher3.SessionCommitReceiver
 import com.android.launcher3.customization.IconDatabase
@@ -183,6 +184,22 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
                     override val summary = { iconPackLabel }
                     override val onClick = { navController.navigate(ROUTE_ICON_PACK) }
                 }
+            )
+
+            val themeManager = remember { ThemeManager.INSTANCE.get(context) }
+            @Suppress("DEPRECATION")
+            fun setMonoTheme(on: Boolean) { themeManager.isMonoThemeEnabled = on }
+            @Suppress("DEPRECATION")
+            var homeThemedIcons by remember { mutableStateOf(themeManager.isMonoThemeEnabled) }
+            val homeThemedSummary = stringResource(R.string.home_settings_themed_icons_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.home_settings_themed_icons_title),
+                summary = { homeThemedSummary },
+                checked = { homeThemedIcons },
+                onCheckedChange = {
+                    homeThemedIcons = it
+                    setMonoTheme(it)
+                },
             )
         }
 
