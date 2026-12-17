@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- SPA reads these by name only, so shrinking would drop them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@color/alpha_atmos_glass,@color/alpha_atmos_edge,@color/alpha_atmos_divider,@color/alpha_atmos_highlight,@color/alpha_atmos_button,@color/alpha_atmos_button_edge,@color/alpha_atmos_dialog,@color/alpha_atmos_card,@color/alpha_atmos_well,@color/alpha_atmos_switch_edge,@color/alpha_atmos_switch_track,@color/alpha_atmos_button_sheen,@color/alpha_atmos_accent_edge,@color/alpha_atmos_accent_glint,@color/alpha_atmos_accent_satin,@color/alpha_alloy_inactive_highlight,@color/alpha_alloy_inactive_shadow,@color/alpha_alloy_outline_inactive,@color/alpha_alloy_tray_edge,@dimen/alpha_alloy_satin_strength,@drawable/settingslib_switch_track_part,@drawable/settingslib_switch_thumb_part,@drawable/settingslib_slider_design_track,@drawable/settingslib_slider_design_thumb" />

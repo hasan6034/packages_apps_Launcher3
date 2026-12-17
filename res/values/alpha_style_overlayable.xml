@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The SettingsLib resources AlphaDroid's styles override in this app, for their overlays on it.
+     vendor/alpha/tools/theme-harness/style_overlays.py writes this file from the styles and the
+     SettingsLib libraries the app links; run it after changing either. -->
+<resources>
+    <overlayable name="AlphaStyle">
+        <policy type="product">
+            <item type="bool" name="alpha_style_alloy" />
+            <item type="bool" name="alpha_style_applied" />
+            <item type="bool" name="alpha_style_atmos" />
+            <item type="bool" name="alpha_style_atmos_solid" />
+            <item type="bool" name="settingslib_channel_groups" />
+            <item type="bool" name="settingslib_dashboard_glass" />
+            <item type="bool" name="settingslib_dashboard_groups" />
+            <item type="bool" name="settingslib_edit_text_style" />
+            <item type="bool" name="settingslib_filament_groups" />
+            <item type="bool" name="settingslib_preference_activate_selected" />
+            <item type="bool" name="settingslib_preference_style_colors" />
+            <item type="bool" name="settingslib_switch_shapes" />
+            <item type="bool" name="settingslib_toolbar_overflow_material" />
+            <item type="color" name="alpha_alloy_inactive_highlight" />
+            <item type="color" name="alpha_alloy_inactive_shadow" />
+            <item type="color" name="alpha_alloy_outline_inactive" />
+            <item type="color" name="alpha_alloy_tray_edge" />
+            <item type="color" name="alpha_atmos_accent_edge" />
+            <item type="color" name="alpha_atmos_accent_glint" />
+            <item type="color" name="alpha_atmos_accent_satin" />
+            <item type="color" name="alpha_atmos_bar" />
+            <item type="color" name="alpha_atmos_button" />
+            <item type="color" name="alpha_atmos_button_edge" />
+            <item type="color" name="alpha_atmos_button_sheen" />
+            <item type="color" name="alpha_atmos_card" />
+            <item type="color" name="alpha_atmos_dialog" />
+            <item type="color" name="alpha_atmos_divider" />
+            <item type="color" name="alpha_atmos_edge" />
+            <item type="color" name="alpha_atmos_glass" />
+            <item type="color" name="alpha_atmos_highlight" />
+            <item type="color" name="alpha_atmos_switch_edge" />
+            <item type="color" name="alpha_atmos_switch_track" />
+            <item type="color" name="alpha_atmos_well" />
+            <item type="color" name="settingslib_button_filled_tint" />
+            <item type="color" name="settingslib_button_outline_tint" />
+            <item type="color" name="settingslib_button_tonal_label" />
+            <item type="color" name="settingslib_button_tonal_tint" />
+            <item type="color" name="settingslib_channel_panel" />
+            <item type="color" name="settingslib_control_activated" />
+            <item type="color" name="settingslib_control_activated_compat" />
+            <item type="color" name="settingslib_dialog_button_filled_label" />
+            <item type="color" name="settingslib_dialog_button_filled_tint" />
+            <item type="color" name="settingslib_dialog_button_label" />
+            <item type="color" name="settingslib_dialog_button_outline_tint" />
+            <item type="color" name="settingslib_edit_text_color" />
+            <item type="color" name="settingslib_edit_text_hint_color" />
+            <item type="color" name="settingslib_expressive_color_button_filled_text_icon" />
+            <item type="color" name="settingslib_expressive_color_button_outlined_text_icon" />
+            <item type="color" name="settingslib_expressive_color_progress_indicator" />
+            <item type="color" name="settingslib_expressive_color_progress_track" />
+            <item type="color" name="settingslib_expressive_color_slider_thumb" />
+            <item type="color" name="settingslib_expressive_color_slider_track_active" />
+            <item type="color" name="settingslib_expressive_color_slider_track_inactive" />
+            <item type="color" name="settingslib_expressive_color_switch_thumb" />
+            <item type="color" name="settingslib_expressive_color_switch_thumb_icon" />
+            <item type="color" name="settingslib_expressive_color_switch_track" />
+            <item type="color" name="settingslib_preference_category_panel" />
+            <item type="color" name="settingslib_preference_category_tab_edge" />
+            <item type="color" name="settingslib_preference_category_tab_fill" />
+            <item type="color" name="settingslib_preference_category_tab_label" />
+            <item type="color" name="settingslib_preference_category_title_color" />
+            <item type="color" name="settingslib_preference_group_ledge_color" />
+            <item type="color" name="settingslib_preference_icon_tint" />
+            <item type="color" name="settingslib_preference_row_divider_color" />
+            <item type="color" name="settingslib_preference_status_banner_edge" />
+            <item type="color" name="settingslib_preference_status_banner_fill" />
+            <item type="color" name="settingslib_preference_summary_color" />
+            <item type="color" name="settingslib_preference_title_color" />
+            <item type="color" name="settingslib_spinner_item_label" />
+            <item type="color" name="settingslib_spinner_selected_item_label" />
+            <item type="color" name="settingslib_switch_track_edge_tint" />
+            <item type="dimen" name="alpha_alloy_satin_strength" />
+            <item type="dimen" name="settingslib_channel_band_width" />
+            <item type="dimen" name="settingslib_channel_content_gap" />
+            <item type="dimen" name="settingslib_channel_lane_width" />
+            <item type="dimen" name="settingslib_dialog_elevation" />
+            <item type="dimen" name="settingslib_edit_text_min_height" />
+            <item type="dimen" name="settingslib_popup_elevation" />
+            <item type="dimen" name="settingslib_preference_category_tab_border" />
+            <item type="dimen" name="settingslib_preference_category_tab_gap" />
+            <item type="dimen" name="settingslib_preference_category_tab_joint" />
+            <item type="dimen" name="settingslib_preference_category_tab_padding_horizontal" />
+            <item type="dimen" name="settingslib_preference_category_tab_padding_vertical" />
+            <item type="dimen" name="settingslib_preference_category_tab_radius_inset" />
+            <item type="dimen" name="settingslib_preference_corner_radius" />
+            <item type="dimen" name="settingslib_preference_divider_inset" />
+            <item type="dimen" name="settingslib_preference_divider_inset_icon" />
+            <item type="dimen" name="settingslib_preference_group_ledge" />
+            <item type="dimen" name="settingslib_preference_group_row_gap" />
+            <item type="dimen" name="settingslib_preference_row_divider_alpha" />
+            <item type="dimen" name="settingslib_preference_row_divider_height" />
+            <item type="dimen" name="settingslib_preference_status_banner_edge_width" />
+            <item type="drawable" name="settingslib_action_button_background" />
+            <item type="drawable" name="settingslib_button_filled_background" />
+            <item type="drawable" name="settingslib_button_outline_background" />
+            <item type="drawable" name="settingslib_button_tonal_background" />
+            <item type="drawable" name="settingslib_category_joined_single" />
+            <item type="drawable" name="settingslib_category_joined_single_highlighted" />
+            <item type="drawable" name="settingslib_category_joined_top" />
+            <item type="drawable" name="settingslib_category_joined_top_highlighted" />
+            <item type="drawable" name="settingslib_dialog_background" />
+            <item type="drawable" name="settingslib_edit_text_background" />
+            <item type="drawable" name="settingslib_edit_text_error_background" />
+            <item type="drawable" name="settingslib_expressive_button_background_filled" />
+            <item type="drawable" name="settingslib_expressive_button_background_outline" />
+            <item type="drawable" name="settingslib_expressive_icon_back" />
+            <item type="drawable" name="settingslib_expressive_icon_overflow_material" />
+            <item type="drawable" name="settingslib_expressive_spinner_background" />
+            <item type="drawable" name="settingslib_expressive_spinner_background_outlined" />
+            <item type="drawable" name="settingslib_expressive_spinner_dropdown_background" />
+            <item type="drawable" name="settingslib_expressive_switch_thumb_icon" />
+            <item type="drawable" name="settingslib_popup_menu_background" />
+            <item type="drawable" name="settingslib_progress_material_edge" />
+            <item type="drawable" name="settingslib_round_background" />
+            <item type="drawable" name="settingslib_round_background_bottom" />
+            <item type="drawable" name="settingslib_round_background_bottom_highlighted" />
+            <item type="drawable" name="settingslib_round_background_bottom_selected" />
+            <item type="drawable" name="settingslib_round_background_center" />
+            <item type="drawable" name="settingslib_round_background_center_highlighted" />
+            <item type="drawable" name="settingslib_round_background_center_selected" />
+            <item type="drawable" name="settingslib_round_background_highlighted" />
+            <item type="drawable" name="settingslib_round_background_selected" />
+            <item type="drawable" name="settingslib_round_background_top" />
+            <item type="drawable" name="settingslib_round_background_top_highlighted" />
+            <item type="drawable" name="settingslib_round_background_top_selected" />
+            <item type="drawable" name="settingslib_slider_material_edge" />
+            <item type="drawable" name="settingslib_slider_material_thumb" />
+            <item type="drawable" name="settingslib_switch_thumb_shape" />
+            <item type="drawable" name="settingslib_switch_track_edge" />
+            <item type="drawable" name="settingslib_switch_track_shape" />
+            <item type="integer" name="settingslib_preference_category_tab" />
+            <item type="style" name="Seekbar.SettingsLib" />
+        </policy>
+    </overlayable>
+</resources>

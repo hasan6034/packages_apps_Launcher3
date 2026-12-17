@@ -328,6 +328,8 @@ android_library {
         "widget_picker_component",
         "workspace-functions",
         // Compose dependencies
+        "SpaLib",
+        "androidx.activity_activity-compose",
         "androidx.compose.runtime_runtime",
         "androidx.compose.material3_material3",
         "androidx.compose.ui_ui-tooling-preview",
@@ -429,6 +431,7 @@ android_library {
         "Launcher3ResLib",
         "lottie",
         "SystemUISharedLib",
+        "SettingsLibCollapsingToolbarBaseActivity",
         "SettingsLibSettingsTheme",
         "dagger2",
         "protolog-group",

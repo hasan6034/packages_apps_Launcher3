@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Home settings categories -->
+    <string name="home_settings_category_home">Home screen</string>
+    <string name="home_settings_category_drawer">App drawer</string>
+    <string name="home_settings_category_other">Notifications &amp; privacy</string>
+</resources>

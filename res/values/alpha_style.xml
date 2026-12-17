@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The paints SPA reads by name that SettingsLib doesn't declare. Settings declares them
+         too, and each style's overlay on the launcher settings supplies them. Transparent means
+         another style. -->
+    <color name="alpha_atmos_glass">@android:color/transparent</color>
+    <color name="alpha_atmos_edge">@android:color/transparent</color>
+    <color name="alpha_atmos_divider">@android:color/transparent</color>
+    <color name="alpha_atmos_highlight">@android:color/transparent</color>
+    <color name="alpha_atmos_button">@android:color/transparent</color>
+    <color name="alpha_atmos_button_edge">@android:color/transparent</color>
+    <color name="alpha_atmos_dialog">@android:color/transparent</color>
+    <color name="alpha_atmos_card">@android:color/transparent</color>
+    <color name="alpha_atmos_well">@android:color/transparent</color>
+    <color name="alpha_atmos_switch_edge">@android:color/transparent</color>
+    <color name="alpha_atmos_switch_track">@android:color/transparent</color>
+    <color name="alpha_atmos_button_sheen">@android:color/transparent</color>
+    <color name="alpha_atmos_accent_edge">@android:color/transparent</color>
+    <color name="alpha_atmos_accent_glint">@android:color/transparent</color>
+    <color name="alpha_atmos_accent_satin">@android:color/transparent</color>
+    <color name="alpha_alloy_inactive_highlight">@android:color/transparent</color>
+    <color name="alpha_alloy_inactive_shadow">@android:color/transparent</color>
+    <color name="alpha_alloy_outline_inactive">@android:color/transparent</color>
+    <color name="alpha_alloy_tray_edge">@android:color/transparent</color>
+    <item name="alpha_alloy_satin_strength" type="dimen" format="float">0</item>
+</resources>
