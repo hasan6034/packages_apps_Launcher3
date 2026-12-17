@@ -62,6 +62,7 @@ import com.android.settingslib.spa.widget.ui.Category
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_ICON_PACK = "icon_pack"
+private const val ROUTE_APP_GRID = "app_grid"
 private const val KEY_MINUS_ONE = "pref_enable_minus_one"
 private const val SEARCH_PACKAGE = "com.google.android.googlequicksearchbox"
 private const val SUGGESTIONS_PACKAGE = "com.google.android.as"
@@ -90,6 +91,9 @@ object LauncherHomeSettingsHost {
                         composable(ROUTE_ICON_PACK) {
                             IconPackSettingsScreen()
                         }
+                        composable(ROUTE_APP_GRID) {
+                            AppGridSettingsScreen()
+                        }
                     }
                 }
             }
@@ -113,6 +117,8 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     val iconPackLabel = remember(context, iconPackPref.value) {
         IconDatabase.getGlobalLabel(context)
     }
+    val gridChoices = rememberGridChoices(context)
+    val activeGridLabel = gridChoices.firstOrNull { it.isCurrent }?.title ?: ""
 
     val hasSearchApp = rememberPackageEnabled(context, SEARCH_PACKAGE)
     val hasSuggestionsApp = rememberPackageEnabled(context, SUGGESTIONS_PACKAGE)
@@ -181,6 +187,16 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
         }
 
         Category(title = stringResource(R.string.home_settings_category_home)) {
+            if (gridChoices.isNotEmpty()) {
+                Preference(
+                    model = object : PreferenceModel {
+                        override val title = stringResource(R.string.app_grid_title)
+                        override val summary = { activeGridLabel }
+                        override val onClick = { navController.navigate(ROUTE_APP_GRID) }
+                    }
+                )
+            }
+
             val lockSummaryOn = stringResource(R.string.settings_lock_layout_summary_on)
             val lockSummaryOff = stringResource(R.string.settings_lock_layout_summary_off)
             LauncherSwitchItem(

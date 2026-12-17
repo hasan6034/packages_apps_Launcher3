@@ -3,12 +3,17 @@
      SPDX-FileCopyrightText: 2026 AlphaDroid
      SPDX-License-Identifier: Apache-2.0
 -->
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Home settings categories -->
     <string name="home_settings_category_icons">Icons</string>
     <string name="home_settings_category_home">Home screen</string>
     <string name="home_settings_category_drawer">App drawer</string>
     <string name="home_settings_category_other">Notifications &amp; privacy</string>
+
+    <!-- App grid -->
+    <string name="app_grid_title">App grid</string>
+    <string name="app_grid_options_title">Grid size</string>
+    <string name="app_grid_size_pattern"><xliff:g id="cols" example="5">%1$d</xliff:g>\u00d7<xliff:g id="rows" example="5">%2$d</xliff:g></string>
 
     <!-- Icon pack -->
     <string name="icon_pack_title">Icon pack</string>
