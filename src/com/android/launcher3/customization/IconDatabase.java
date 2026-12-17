@@ -18,7 +18,12 @@ public class IconDatabase {
     private static final String DRAWABLE_SEPARATOR = "::";
 
     public static String getGlobal(Context context) {
-        return LauncherPrefs.getPrefs(context).getString(KEY_ICON_PACK, VALUE_DEFAULT);
+        try {
+            return LauncherPrefs.get(context).get(LauncherPrefs.ICON_PACK);
+        } catch (IllegalStateException e) {
+            // Credential-encrypted prefs are unavailable during Direct Boot.
+            return VALUE_DEFAULT;
+        }
     }
 
     public static String getGlobalLabel(Context context) {
@@ -47,9 +52,13 @@ public class IconDatabase {
     }
 
     public static String getByComponent(Context context, ComponentKey key) {
-        String raw = getIconPackPrefs(context).getString(key.toString(), getGlobal(context));
-        int idx = raw.indexOf(DRAWABLE_SEPARATOR);
-        return idx == -1 ? raw : raw.substring(0, idx);
+        try {
+            String raw = getIconPackPrefs(context).getString(key.toString(), getGlobal(context));
+            int idx = raw.indexOf(DRAWABLE_SEPARATOR);
+            return idx == -1 ? raw : raw.substring(0, idx);
+        } catch (IllegalStateException e) {
+            return VALUE_DEFAULT;
+        }
     }
 
     public static void setForComponent(Context context, ComponentKey key, String value) {
@@ -64,14 +73,22 @@ public class IconDatabase {
     }
 
     public static String getExplicitDrawableForComponent(Context context, ComponentKey key) {
-        String raw = getIconPackPrefs(context).getString(key.toString(), null);
-        if (raw == null) return null;
-        int idx = raw.indexOf(DRAWABLE_SEPARATOR);
-        return idx == -1 ? null : raw.substring(idx + DRAWABLE_SEPARATOR.length());
+        try {
+            String raw = getIconPackPrefs(context).getString(key.toString(), null);
+            if (raw == null) return null;
+            int idx = raw.indexOf(DRAWABLE_SEPARATOR);
+            return idx == -1 ? null : raw.substring(idx + DRAWABLE_SEPARATOR.length());
+        } catch (IllegalStateException e) {
+            return null;
+        }
     }
 
     public static boolean hasComponentOverride(Context context, ComponentKey key) {
-        return getIconPackPrefs(context).contains(key.toString());
+        try {
+            return getIconPackPrefs(context).contains(key.toString());
+        } catch (IllegalStateException e) {
+            return false;
+        }
     }
 
     public static void resetForComponent(Context context, ComponentKey key) {

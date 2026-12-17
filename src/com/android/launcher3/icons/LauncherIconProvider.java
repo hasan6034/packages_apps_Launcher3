@@ -91,7 +91,7 @@ public class LauncherIconProvider extends IconProvider {
         }
         if (!(icon instanceof AdaptiveIconDrawable)) {
             if (!IconDatabase.VALUE_DEFAULT.equals(IconDatabase.getByComponent(mContext, key))
-                    && LauncherPrefs.get(mContext).get(ThemeManager.PREF_RESHAPE_PACK_ICONS)) {
+                    && isReshapePackIconsEnabled()) {
                 return PackIconWrapper.wrap(icon);
             }
             icon.setChangingConfigurations(icon.getChangingConfigurations() | CONFIG_HINT_NO_WRAP);
@@ -103,7 +103,7 @@ public class LauncherIconProvider extends IconProvider {
     public void updateSystemState() {
         super.updateSystemState();
         String iconPack = IconDatabase.getGlobal(mContext);
-        boolean reshape = LauncherPrefs.get(mContext).get(ThemeManager.PREF_RESHAPE_PACK_ICONS);
+        boolean reshape = isReshapePackIconsEnabled();
         mSystemState = mSystemState
                 .withTheme(
                         mThemeManager.getIconState().getThemeCode(),
@@ -111,6 +111,14 @@ public class LauncherIconProvider extends IconProvider {
                 .withAdditionalValues(
                         iconPack != null ? iconPack : "",
                         reshape ? "reshape" : "raw");
+    }
+
+    private boolean isReshapePackIconsEnabled() {
+        try {
+            return LauncherPrefs.get(mContext).get(ThemeManager.PREF_RESHAPE_PACK_ICONS);
+        } catch (IllegalStateException e) {
+            return false;
+        }
     }
 
     private Map<String, ThemeData> getThemedIconMap() {
