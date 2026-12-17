@@ -40,12 +40,14 @@ import com.android.launcher3.LauncherFiles
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.SessionCommitReceiver
+import com.android.launcher3.customization.IconDatabase
 import com.android.launcher3.lineage.LineageUtils
 import com.android.launcher3.lineage.trust.TrustAppsActivity
 import com.android.launcher3.notification.NotificationListener
 import com.android.launcher3.settings.SettingsActivity
 import com.android.launcher3.util.SettingsCache
 import com.android.launcher3.util.SettingsCache.NOTIFICATION_BADGING_URI
+import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.framework.compose.localNavController
 import com.android.settingslib.spa.framework.theme.LocalPageBackdrop
 import com.android.settingslib.spa.framework.theme.SettingsTheme
@@ -59,6 +61,7 @@ import com.android.settingslib.spa.widget.scaffold.RegularScaffold
 import com.android.settingslib.spa.widget.ui.Category
 
 private const val ROUTE_HOME = "home"
+private const val ROUTE_ICON_PACK = "icon_pack"
 private const val KEY_MINUS_ONE = "pref_enable_minus_one"
 private const val SEARCH_PACKAGE = "com.google.android.googlequicksearchbox"
 private const val SUGGESTIONS_PACKAGE = "com.google.android.as"
@@ -84,6 +87,9 @@ object LauncherHomeSettingsHost {
                         composable(ROUTE_HOME) {
                             LauncherHomeSettingsScreen(activity = activity)
                         }
+                        composable(ROUTE_ICON_PACK) {
+                            IconPackSettingsScreen()
+                        }
                     }
                 }
             }
@@ -94,8 +100,18 @@ object LauncherHomeSettingsHost {
 @Composable
 private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     val context = LocalContext.current
+    val navController = LocalNavController.current
     val prefs = remember(context) {
         context.getSharedPreferences(LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
+    }
+
+    val iconPackPref = rememberStringPref(
+        prefs,
+        IconDatabase.KEY_ICON_PACK,
+        IconDatabase.VALUE_DEFAULT,
+    )
+    val iconPackLabel = remember(context, iconPackPref.value) {
+        IconDatabase.getGlobalLabel(context)
     }
 
     val hasSearchApp = rememberPackageEnabled(context, SEARCH_PACKAGE)
@@ -154,6 +170,16 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     )
 
     RegularScaffold(title = stringResource(R.string.settings_button_text)) {
+        Category(title = stringResource(R.string.home_settings_category_icons)) {
+            Preference(
+                model = object : PreferenceModel {
+                    override val title = stringResource(R.string.icon_pack_title)
+                    override val summary = { iconPackLabel }
+                    override val onClick = { navController.navigate(ROUTE_ICON_PACK) }
+                }
+            )
+        }
+
         Category(title = stringResource(R.string.home_settings_category_home)) {
             val lockSummaryOn = stringResource(R.string.settings_lock_layout_summary_on)
             val lockSummaryOff = stringResource(R.string.settings_lock_layout_summary_off)
@@ -288,7 +314,7 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
 }
 
 @Composable
-private fun LauncherSwitchItem(
+internal fun LauncherSwitchItem(
     title: String,
     summary: () -> String = { "" },
     checked: () -> Boolean,
@@ -304,7 +330,7 @@ private fun LauncherSwitchItem(
     )
 }
 
-private class BooleanPrefState(
+internal class BooleanPrefState(
     private val prefs: SharedPreferences,
     private val key: String,
     initialValue: Boolean,
@@ -318,7 +344,7 @@ private class BooleanPrefState(
 }
 
 @Composable
-private fun rememberBooleanPref(
+internal fun rememberBooleanPref(
     prefs: SharedPreferences,
     key: String,
     defaultValue: Boolean,
@@ -334,6 +360,43 @@ private fun rememberBooleanPref(
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         state.value = prefs.getBoolean(key, defaultValue)
+        onDispose {
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }
+    return state
+}
+
+internal class StringPrefState(
+    private val prefs: SharedPreferences,
+    private val key: String,
+    initialValue: String,
+) {
+    var value by mutableStateOf(initialValue)
+
+    fun set(newValue: String) {
+        value = newValue
+        prefs.edit().putString(key, newValue).apply()
+    }
+}
+
+@Composable
+internal fun rememberStringPref(
+    prefs: SharedPreferences,
+    key: String,
+    defaultValue: String,
+): StringPrefState {
+    val state = remember(prefs, key, defaultValue) {
+        StringPrefState(prefs, key, prefs.getString(key, defaultValue) ?: defaultValue)
+    }
+    DisposableEffect(prefs, key, defaultValue) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { sp, changedKey ->
+            if (changedKey == key || changedKey == null) {
+                state.value = sp.getString(key, defaultValue) ?: defaultValue
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        state.value = prefs.getString(key, defaultValue) ?: defaultValue
         onDispose {
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
         }

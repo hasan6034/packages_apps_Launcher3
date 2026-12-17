@@ -13,6 +13,8 @@
     <!-- Icon pack -->
     <string name="icon_pack_title">Icon pack</string>
     <string name="icon_pack_default_label">System default</string>
+    <string name="icon_pack_installed_title">Installed icon packs</string>
+    <string name="icon_pack_open_app_title">Open icon pack app</string>
     <string name="icon_shape_reshape_pack_title">Fit icon pack icons to shape</string>
     <string name="icon_shape_reshape_pack_summary">Place icon pack icons on a matching background in the selected icon shape</string>
 </resources>
