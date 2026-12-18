@@ -29,6 +29,8 @@
     <string name="home_sleep_gesture_haptic_summary">A short buzz as the screen turns off</string>
     <string name="drawer_two_line_labels_title">Use two lines for labels</string>
     <string name="drawer_two_line_labels_summary">Long app names wrap instead of being cut off</string>
+    <string name="home_allow_rotation_title">Allow home screen rotation</string>
+    <string name="home_allow_rotation_summary">Turn to landscape with the phone while auto-rotate is on</string>
     <string name="home_settings_category_gestures">Gestures</string>
     <string name="home_settings_category_pages">Pages</string>
     <string name="home_settings_category_wallpaper">Wallpaper motion</string>
@@ -45,6 +47,7 @@
     <string name="home_settings_summary_google_app">Google app</string>
     <string name="home_settings_summary_labels">Labels</string>
     <string name="home_settings_summary_two_line_labels">Two-line labels</string>
+    <string name="home_settings_summary_rotation">Rotation</string>
     <string name="home_settings_summary_themed">Themed icons</string>
     <string name="home_settings_summary_swipe_search">Swipe to search</string>
     <string name="edited_apps_title">Edited apps</string>

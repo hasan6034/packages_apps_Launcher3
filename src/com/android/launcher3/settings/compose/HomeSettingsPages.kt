@@ -24,6 +24,7 @@ import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.SessionCommitReceiver
 import com.android.launcher3.customization.IconDatabase
+import com.android.launcher3.display.DisplayController
 import com.android.launcher3.glance.AtAGlance
 import com.android.launcher3.graphics.ThemeManager
 import com.android.settingslib.spa.framework.compose.LocalNavController
@@ -47,6 +48,8 @@ internal class HomeSettingsState(
     val hasSearchApp: Boolean,
     val hasSuggestionsApp: Boolean,
     val hasVibrator: Boolean,
+    val canAllowRotation: Boolean,
+    val allowRotation: BooleanPrefState,
     val workspaceLock: BooleanPrefState,
     val sleepGesture: BooleanPrefState,
     val sleepGestureHaptic: BooleanPrefState,
@@ -106,6 +109,14 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
             remember(context) {
                 context.getSystemService(Vibrator::class.java)?.hasVibrator() == true
             },
+        canAllowRotation =
+            remember(context) {
+                // Large screens and devices that force rotation always follow auto-rotate.
+                val info = DisplayController.INSTANCE.get(context).info
+                !info.isLargeScreen(info.realBounds) &&
+                    !context.resources.getBoolean(R.bool.config_allowRotation)
+            },
+        allowRotation = rememberBooleanPref(prefs, LauncherPrefs.ALLOW_ROTATION.sharedPrefKey, false),
         workspaceLock = rememberBooleanPref(prefs, LauncherPrefs.WORKSPACE_LOCK.sharedPrefKey, false),
         sleepGesture = rememberBooleanPref(prefs, LauncherPrefs.SLEEP_GESTURE.sharedPrefKey, false),
         sleepGestureHaptic =
@@ -442,20 +453,32 @@ internal fun GeneralSettingsPage() {
     val context = LocalContext.current
     val state = rememberHomeSettingsState()
     RegularScaffold(title = stringResource(R.string.home_settings_page_general)) {
-        if (state.hasSuggestionsApp) {
+        if (state.hasSuggestionsApp || state.canAllowRotation) {
             Category {
-                val suggestionsSummary = stringResource(R.string.pref_suggestions_summary)
-                Preference(
-                    model = object : PreferenceModel {
-                        override val title = stringResource(R.string.pref_suggestions_title)
-                        override val summary = { suggestionsSummary }
-                        override val onClick = {
-                            context.startActivity(
-                                Intent("android.settings.ACTION_CONTENT_SUGGESTIONS_SETTINGS")
-                            )
+                if (state.hasSuggestionsApp) {
+                    val suggestionsSummary = stringResource(R.string.pref_suggestions_summary)
+                    Preference(
+                        model = object : PreferenceModel {
+                            override val title = stringResource(R.string.pref_suggestions_title)
+                            override val summary = { suggestionsSummary }
+                            override val onClick = {
+                                context.startActivity(
+                                    Intent("android.settings.ACTION_CONTENT_SUGGESTIONS_SETTINGS")
+                                )
+                            }
                         }
-                    }
-                )
+                    )
+                }
+
+                if (state.canAllowRotation) {
+                    val rotationSummary = stringResource(R.string.home_allow_rotation_summary)
+                    LauncherSwitchItem(
+                        title = stringResource(R.string.home_allow_rotation_title),
+                        summary = { rotationSummary },
+                        checked = { state.allowRotation.value },
+                        onCheckedChange = { state.allowRotation.set(it) },
+                    )
+                }
             }
         }
     }
