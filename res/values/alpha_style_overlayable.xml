@@ -101,6 +101,7 @@
             <item type="dimen" name="settingslib_preference_row_divider_alpha" />
             <item type="dimen" name="settingslib_preference_row_divider_height" />
             <item type="dimen" name="settingslib_preference_status_banner_edge_width" />
+            <item type="drawable" name="popup_background" />
             <item type="drawable" name="settingslib_action_button_background" />
             <item type="drawable" name="settingslib_button_filled_background" />
             <item type="drawable" name="settingslib_button_outline_background" />
