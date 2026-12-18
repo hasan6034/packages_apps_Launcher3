@@ -18,7 +18,14 @@ import android.os.Process
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.ScreenLockPortrait
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -26,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
@@ -35,13 +43,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.android.launcher3.BuildConfig
-import com.android.launcher3.LauncherFiles
-import com.android.launcher3.LauncherPrefs
-import com.android.launcher3.graphics.ThemeManager
 import com.android.launcher3.R
-import com.android.launcher3.SessionCommitReceiver
-import com.android.launcher3.customization.IconDatabase
 import com.android.launcher3.lineage.LineageUtils
 import com.android.launcher3.lineage.trust.TrustAppsActivity
 import com.android.launcher3.notification.NotificationListener
@@ -52,21 +54,25 @@ import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.framework.compose.localNavController
 import com.android.settingslib.spa.framework.theme.LocalPageBackdrop
 import com.android.settingslib.spa.framework.theme.SettingsTheme
-import com.android.settingslib.spa.widget.dialog.AlertDialogButton
-import com.android.settingslib.spa.widget.dialog.rememberAlertDialogPresenter
 import com.android.settingslib.spa.widget.preference.Preference
 import com.android.settingslib.spa.widget.preference.PreferenceModel
 import com.android.settingslib.spa.widget.preference.SwitchPreference
 import com.android.settingslib.spa.widget.preference.SwitchPreferenceModel
 import com.android.settingslib.spa.widget.scaffold.RegularScaffold
 import com.android.settingslib.spa.widget.ui.Category
+import com.android.settingslib.spa.widget.ui.createSettingsIcon
 
 private const val ROUTE_HOME = "home"
-private const val ROUTE_ICON_PACK = "icon_pack"
-private const val ROUTE_APP_GRID = "app_grid"
-private const val KEY_MINUS_ONE = "pref_enable_minus_one"
-private const val SEARCH_PACKAGE = "com.google.android.googlequicksearchbox"
-private const val SUGGESTIONS_PACKAGE = "com.google.android.as"
+private const val ROUTE_HOME_SCREEN = "home_screen"
+private const val ROUTE_APP_DRAWER = "app_drawer"
+private const val ROUTE_ICONS = "icons"
+private const val ROUTE_GENERAL = "general"
+internal const val ROUTE_ICON_PACK = "icon_pack"
+internal const val ROUTE_APP_GRID = "app_grid"
+private const val ACTION_ALPHA_VISUALS = "com.alpha.visuals.action.VISUALS"
+private const val EXTRA_VISUALS_SECTION = "section"
+private const val SECTION_LOCKSCREEN = "lockscreen"
+private const val SUMMARY_SEPARATOR = " · "
 private const val NOTIFICATION_ENABLED_LISTENERS = "enabled_notification_listeners"
 private const val EXTRA_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args"
 
@@ -89,6 +95,10 @@ object LauncherHomeSettingsHost {
                         composable(ROUTE_HOME) {
                             LauncherHomeSettingsScreen(activity = activity)
                         }
+                        composable(ROUTE_HOME_SCREEN) { HomeScreenSettingsPage() }
+                        composable(ROUTE_APP_DRAWER) { AppDrawerSettingsPage() }
+                        composable(ROUTE_ICONS) { IconsSettingsPage() }
+                        composable(ROUTE_GENERAL) { GeneralSettingsPage() }
                         composable(ROUTE_ICON_PACK) {
                             IconPackSettingsScreen()
                         }
@@ -102,248 +112,136 @@ object LauncherHomeSettingsHost {
     }
 }
 
+/**
+ * The top level: one row per page with a summary of what it has set, then the rows that open
+ * the wallpaper picker and Alpha Visuals' lock screen section.
+ */
 @Composable
 private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     val context = LocalContext.current
     val navController = LocalNavController.current
-    val prefs = remember(context) {
-        context.getSharedPreferences(LauncherFiles.SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
+    val state = rememberHomeSettingsState()
+
+    val locked = stringResource(R.string.home_settings_summary_locked)
+    val searchBar = stringResource(R.string.home_settings_summary_search_bar)
+    val googleApp = stringResource(R.string.home_settings_summary_google_app)
+    val labels = stringResource(R.string.home_settings_summary_labels)
+    val themed = stringResource(R.string.home_settings_summary_themed)
+    val swipeSearch = stringResource(R.string.home_settings_summary_swipe_search)
+    val homeSummary = {
+        listOfNotNull(
+                state.activeGridLabel.ifEmpty { null },
+                locked.takeIf { state.workspaceLock.value },
+                searchBar.takeIf { state.hasSearchApp && state.showHotseatQsb.value },
+                googleApp.takeIf { state.hasSearchApp && state.enableMinusOne.value },
+            )
+            .joinToString(SUMMARY_SEPARATOR)
     }
-
-    val iconPackPref = rememberStringPref(
-        prefs,
-        IconDatabase.KEY_ICON_PACK,
-        IconDatabase.VALUE_DEFAULT,
-    )
-    val iconPackLabel = remember(context, iconPackPref.value) {
-        IconDatabase.getGlobalLabel(context)
+    val drawerSummary = {
+        listOfNotNull(
+                labels.takeIf { state.drawerShowLabels.value },
+                themed.takeIf { state.allAppsThemedIcons.value },
+                swipeSearch.takeIf { state.drawerOpenKeyboard.value },
+            )
+            .joinToString(SUMMARY_SEPARATOR)
     }
-    val gridChoices = rememberGridChoices(context)
-    val activeGridLabel = gridChoices.firstOrNull { it.isCurrent }?.title ?: ""
-
-    val hasSearchApp = rememberPackageEnabled(context, SEARCH_PACKAGE)
-    val hasSuggestionsApp = rememberPackageEnabled(context, SUGGESTIONS_PACKAGE)
-
-    val workspaceLock = rememberBooleanPref(prefs, LauncherPrefs.WORKSPACE_LOCK.sharedPrefKey, false)
-    val sleepGesture = rememberBooleanPref(prefs, LauncherPrefs.SLEEP_GESTURE.sharedPrefKey, false)
-    val addIconToHome = rememberBooleanPref(
-        prefs,
-        SessionCommitReceiver.ADD_ICON_PREFERENCE_KEY,
-        true,
-    )
-    val desktopShowLabels = rememberBooleanPref(
-        prefs,
-        LauncherPrefs.SHOW_DESKTOP_LABELS.sharedPrefKey,
-        true,
-    )
-    val showHotseatQsb = rememberBooleanPref(
-        prefs,
-        LauncherPrefs.SHOW_HOTSEAT_QSB.sharedPrefKey,
-        false,
-    )
-    val enableMinusOne = rememberBooleanPref(prefs, KEY_MINUS_ONE, true)
-
-    val drawerShowLabels = rememberBooleanPref(
-        prefs,
-        LauncherPrefs.SHOW_DRAWER_LABELS.sharedPrefKey,
-        true,
-    )
-    val drawerOpenKeyboard = rememberBooleanPref(
-        prefs,
-        LauncherPrefs.DRAWER_OPEN_KEYBOARD.sharedPrefKey,
-        false,
-    )
-    val allAppsThemedIcons = rememberBooleanPref(
-        prefs,
-        LauncherPrefs.ALLAPPS_THEMED_ICONS.sharedPrefKey,
-        false,
-    )
-
-    val notificationDotsState = rememberNotificationDotsState(context)
-    val missingAccessMessage = stringResource(
-        R.string.msg_missing_notification_access,
-        stringResource(R.string.derived_app_name),
-    )
-    val missingAccessDialog = rememberAlertDialogPresenter(
-        title = stringResource(R.string.title_missing_notification_access),
-        text = { Text(missingAccessMessage) },
-        confirmButton = AlertDialogButton(
-            text = stringResource(R.string.title_change_settings),
-            onClick = { openNotificationListenerSettings(context) },
-        ),
-        dismissButton = AlertDialogButton(
-            text = stringResource(android.R.string.cancel),
-        ),
-    )
+    val iconsSummary = {
+        listOfNotNull(state.iconPackLabel, themed.takeIf { state.homeThemedIcons.value })
+            .joinToString(SUMMARY_SEPARATOR)
+    }
+    val visualsIntent = remember(context) {
+        Intent(ACTION_ALPHA_VISUALS)
+            .putExtra(EXTRA_VISUALS_SECTION, SECTION_LOCKSCREEN)
+            .takeIf { it.resolveActivity(context.packageManager) != null }
+    }
 
     RegularScaffold(title = stringResource(R.string.settings_button_text)) {
-        Category(title = stringResource(R.string.home_settings_category_icons)) {
-            Preference(
-                model = object : PreferenceModel {
-                    override val title = stringResource(R.string.icon_pack_title)
-                    override val summary = { iconPackLabel }
-                    override val onClick = { navController.navigate(ROUTE_ICON_PACK) }
-                }
-            )
-
-            val themeManager = remember { ThemeManager.INSTANCE.get(context) }
-            @Suppress("DEPRECATION")
-            fun setMonoTheme(on: Boolean) { themeManager.isMonoThemeEnabled = on }
-            @Suppress("DEPRECATION")
-            var homeThemedIcons by remember { mutableStateOf(themeManager.isMonoThemeEnabled) }
-            val homeThemedSummary = stringResource(R.string.home_settings_themed_icons_summary)
-            LauncherSwitchItem(
-                title = stringResource(R.string.home_settings_themed_icons_title),
-                summary = { homeThemedSummary },
-                checked = { homeThemedIcons },
-                onCheckedChange = {
-                    homeThemedIcons = it
-                    setMonoTheme(it)
-                },
-            )
-        }
-
-        Category(title = stringResource(R.string.home_settings_category_home)) {
-            if (gridChoices.isNotEmpty()) {
-                Preference(
-                    model = object : PreferenceModel {
-                        override val title = stringResource(R.string.app_grid_title)
-                        override val summary = { activeGridLabel }
-                        override val onClick = { navController.navigate(ROUTE_APP_GRID) }
-                    }
-                )
+        Category {
+            PageRow(
+                Icons.Outlined.Home,
+                stringResource(R.string.home_settings_category_home),
+                homeSummary,
+            ) {
+                navController.navigate(ROUTE_HOME_SCREEN)
             }
-
-            val lockSummaryOn = stringResource(R.string.settings_lock_layout_summary_on)
-            val lockSummaryOff = stringResource(R.string.settings_lock_layout_summary_off)
-            LauncherSwitchItem(
-                title = stringResource(R.string.settings_lock_layout_title),
-                summary = { if (workspaceLock.value) lockSummaryOn else lockSummaryOff },
-                checked = { workspaceLock.value },
-                onCheckedChange = { workspaceLock.set(it) },
-            )
-
-            val sleepSummary = stringResource(R.string.pref_sleep_gesture_summary)
-            LauncherSwitchItem(
-                title = stringResource(R.string.pref_sleep_gesture_title),
-                summary = { sleepSummary },
-                checked = { sleepGesture.value },
-                onCheckedChange = { sleepGesture.set(it) },
-            )
-
-            val addIconsSummary = stringResource(R.string.auto_add_shortcuts_description)
-            LauncherSwitchItem(
-                title = stringResource(R.string.auto_add_shortcuts_label),
-                summary = { addIconsSummary },
-                checked = { addIconToHome.value },
-                onCheckedChange = { addIconToHome.set(it) },
-            )
-
-            LauncherSwitchItem(
-                title = stringResource(R.string.desktop_show_labels),
-                checked = { desktopShowLabels.value },
-                onCheckedChange = { desktopShowLabels.set(it) },
-            )
-
-            if (hasSearchApp) {
-                val qsbSummary = stringResource(R.string.pref_show_hotseat_qsb_summary)
-                LauncherSwitchItem(
-                    title = stringResource(R.string.pref_show_hotseat_qsb_title),
-                    summary = { qsbSummary },
-                    checked = { showHotseatQsb.value },
-                    onCheckedChange = { showHotseatQsb.set(it) },
-                )
-
-                val minusOneSummary = stringResource(R.string.pref_show_google_now_summary)
-                LauncherSwitchItem(
-                    title = stringResource(R.string.title_show_google_app),
-                    summary = { minusOneSummary },
-                    checked = { enableMinusOne.value },
-                    onCheckedChange = { enableMinusOne.set(it) },
-                )
+            PageRow(
+                Icons.Outlined.Apps,
+                stringResource(R.string.home_settings_category_drawer),
+                drawerSummary,
+            ) {
+                navController.navigate(ROUTE_APP_DRAWER)
             }
-        }
-
-        Category(title = stringResource(R.string.home_settings_category_drawer)) {
-            LauncherSwitchItem(
-                title = stringResource(R.string.drawer_show_labels),
-                checked = { drawerShowLabels.value },
-                onCheckedChange = { drawerShowLabels.set(it) },
-            )
-
-            val keyboardSummary = stringResource(R.string.drawer_open_keyboard_summary)
-            LauncherSwitchItem(
-                title = stringResource(R.string.drawer_open_keyboard_title),
-                summary = { keyboardSummary },
-                checked = { drawerOpenKeyboard.value },
-                onCheckedChange = { drawerOpenKeyboard.set(it) },
-            )
-
-            val themedSummary = stringResource(R.string.pref_themed_icons_summary)
-            LauncherSwitchItem(
-                title = stringResource(R.string.pref_themed_icons_title),
-                summary = { themedSummary },
-                checked = { allAppsThemedIcons.value },
-                onCheckedChange = { allAppsThemedIcons.set(it) },
-            )
-        }
-
-        Category(title = stringResource(R.string.home_settings_category_other)) {
-            if (BuildConfig.NOTIFICATION_DOTS_ENABLED) {
-                val dotsOn = stringResource(R.string.notification_dots_desc_on)
-                val dotsOff = stringResource(R.string.notification_dots_desc_off)
-                val dotsMissing = stringResource(R.string.title_missing_notification_access)
-                Preference(
-                    model = object : PreferenceModel {
-                        override val title = stringResource(R.string.notification_dots_title)
-                        override val summary = {
-                            when {
-                                !notificationDotsState.badgingEnabled -> dotsOff
-                                !notificationDotsState.serviceEnabled -> dotsMissing
-                                else -> dotsOn
-                            }
-                        }
-                        override val onClick = {
-                            if (notificationDotsState.badgingEnabled &&
-                                !notificationDotsState.serviceEnabled
-                            ) {
-                                missingAccessDialog.open()
-                            } else {
-                                openNotificationDotsSettings(context)
-                            }
-                        }
-                    }
-                )
+            PageRow(
+                Icons.Outlined.Category,
+                stringResource(R.string.home_settings_category_icons),
+                iconsSummary,
+            ) {
+                navController.navigate(ROUTE_ICONS)
             }
-
-            if (hasSuggestionsApp) {
-                val suggestionsSummary = stringResource(R.string.pref_suggestions_summary)
-                Preference(
-                    model = object : PreferenceModel {
-                        override val title = stringResource(R.string.pref_suggestions_title)
-                        override val summary = { suggestionsSummary }
-                        override val onClick = {
-                            context.startActivity(
-                                Intent("android.settings.ACTION_CONTENT_SUGGESTIONS_SETTINGS")
-                            )
-                        }
-                    }
-                )
-            }
-
+            val appLockSummary = stringResource(R.string.home_settings_app_lock_summary)
             val trustTitle = stringResource(R.string.trust_apps_manager_name)
-            Preference(
-                model = object : PreferenceModel {
-                    override val title = trustTitle
-                    override val onClick = {
-                        LineageUtils.showLockScreen(activity, trustTitle) {
-                            activity.startActivity(Intent(activity, TrustAppsActivity::class.java))
-                        }
-                    }
+            PageRow(
+                Icons.Outlined.Lock,
+                stringResource(R.string.home_settings_app_lock_title),
+                { appLockSummary },
+            ) {
+                LineageUtils.showLockScreen(activity, trustTitle) {
+                    activity.startActivity(Intent(activity, TrustAppsActivity::class.java))
                 }
-            )
+            }
+            if (state.hasSuggestionsApp) {
+                val suggestions = stringResource(R.string.pref_suggestions_title)
+                PageRow(
+                    Icons.Outlined.Tune,
+                    stringResource(R.string.home_settings_page_general),
+                    { suggestions },
+                ) {
+                    navController.navigate(ROUTE_GENERAL)
+                }
+            }
+        }
+
+        Category {
+            val wallpaperSummary = stringResource(R.string.home_settings_wallpaper_summary)
+            PageRow(
+                Icons.Outlined.Wallpaper,
+                stringResource(R.string.styles_wallpaper_button_text),
+                { wallpaperSummary },
+            ) {
+                val intent = Intent(Intent.ACTION_SET_WALLPAPER)
+                val picker = context.getString(R.string.wallpaper_picker_package)
+                if (picker.isNotEmpty()) intent.setPackage(picker)
+                context.startActivity(intent)
+            }
+            if (visualsIntent != null) {
+                val lockScreenSummary = stringResource(R.string.home_settings_lock_screen_summary)
+                PageRow(
+                    Icons.Outlined.ScreenLockPortrait,
+                    stringResource(R.string.home_settings_lock_screen_title),
+                    { lockScreenSummary },
+                ) {
+                    context.startActivity(visualsIntent)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun PageRow(
+    icon: ImageVector,
+    title: String,
+    summary: () -> String,
+    onClick: () -> Unit,
+) {
+    Preference(
+        model = object : PreferenceModel {
+            override val title = title
+            override val summary = summary
+            override val icon = createSettingsIcon(icon)
+            override val onClick = onClick
+        }
+    )
 }
 
 @Composable
@@ -438,7 +336,7 @@ internal fun rememberStringPref(
 }
 
 @Composable
-private fun rememberPackageEnabled(context: Context, packageName: String): Boolean {
+internal fun rememberPackageEnabled(context: Context, packageName: String): Boolean {
     val launcherApps = remember(context) { context.getSystemService(LauncherApps::class.java) }
     val check = {
         launcherApps?.isPackageEnabled(packageName, Process.myUserHandle()) == true
@@ -457,13 +355,13 @@ private fun rememberPackageEnabled(context: Context, packageName: String): Boole
     return enabled
 }
 
-private data class NotificationDotsState(
+internal data class NotificationDotsState(
     val badgingEnabled: Boolean,
     val serviceEnabled: Boolean,
 )
 
 @Composable
-private fun rememberNotificationDotsState(context: Context): NotificationDotsState {
+internal fun rememberNotificationDotsState(context: Context): NotificationDotsState {
     val compute = { badging: Boolean ->
         val serviceEnabled = if (!badging) {
             true
@@ -512,7 +410,7 @@ private fun rememberNotificationDotsState(context: Context): NotificationDotsSta
     return state
 }
 
-private fun openNotificationDotsSettings(context: Context) {
+internal fun openNotificationDotsSettings(context: Context) {
     val extras = Bundle().apply {
         putString(SettingsActivity.EXTRA_FRAGMENT_HIGHLIGHT_KEY, "notification_badging")
     }
@@ -522,7 +420,7 @@ private fun openNotificationDotsSettings(context: Context) {
     )
 }
 
-private fun openNotificationListenerSettings(context: Context) {
+internal fun openNotificationListenerSettings(context: Context) {
     val cn = ComponentName(context, NotificationListener::class.java)
     val showFragmentArgs = Bundle().apply {
         putString(SettingsActivity.EXTRA_FRAGMENT_HIGHLIGHT_KEY, cn.flattenToString())

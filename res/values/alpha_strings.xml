@@ -8,7 +8,23 @@
     <string name="home_settings_category_icons">Icons</string>
     <string name="home_settings_category_home">Home screen</string>
     <string name="home_settings_category_drawer">App drawer</string>
-    <string name="home_settings_category_other">Notifications &amp; privacy</string>
+    <string name="home_settings_category_layout">Layout</string>
+    <string name="home_settings_category_search_pages">Search and pages</string>
+    <string name="home_settings_category_gestures">Gestures</string>
+    <string name="home_settings_category_search">Search</string>
+    <string name="home_settings_category_notifications">Notifications</string>
+    <string name="home_settings_page_general">General</string>
+    <string name="home_settings_app_lock_title">App lock &amp; hidden apps</string>
+    <string name="home_settings_app_lock_summary">Hide apps, or lock them behind your screen lock</string>
+    <string name="home_settings_wallpaper_summary">Opens the wallpaper picker</string>
+    <string name="home_settings_lock_screen_title">Lock screen</string>
+    <string name="home_settings_lock_screen_summary">Clock and shortcuts, in Alpha Visuals</string>
+    <string name="home_settings_summary_locked">Layout locked</string>
+    <string name="home_settings_summary_search_bar">Search bar</string>
+    <string name="home_settings_summary_google_app">Google app</string>
+    <string name="home_settings_summary_labels">Labels</string>
+    <string name="home_settings_summary_themed">Themed icons</string>
+    <string name="home_settings_summary_swipe_search">Swipe to search</string>
 
     <!-- App grid -->
     <string name="app_grid_title">App grid</string>
