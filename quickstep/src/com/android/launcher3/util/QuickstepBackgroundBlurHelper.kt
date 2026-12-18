@@ -28,6 +28,7 @@ import android.graphics.RenderEffect
 import android.graphics.RenderNode
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import android.view.View
 import com.android.internal.R as InternalR
 import com.android.internal.graphics.drawable.BackgroundBlurDrawable
@@ -168,13 +169,23 @@ constructor(
             null
         }
 
+    private companion object {
+        // Dashboard glass's pop-up blur (LiquidGlassDrawable).
+        const val POPUP_GLASS_BLUR_DP = 24f
+    }
+
     /**
      * Each pane blurs the wallpaper behind the window, like a folder, and the window's own
      * content as it was drawn before the pop-up opened. The content's views stay live: the
      * recording draws their display lists.
      */
     private inner class QuickstepPopupGlass(private val container: View) : PopupGlass {
-        private val blurRadius = container.resources.getDimension(R.dimen.alpha_popup_glass_blur)
+        private val blurRadius =
+            TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                POPUP_GLASS_BLUR_DP,
+                container.resources.displayMetrics,
+            )
         private val content =
             RenderNode("popupGlass").apply {
                 val canvas = beginRecording(container.width, container.height)

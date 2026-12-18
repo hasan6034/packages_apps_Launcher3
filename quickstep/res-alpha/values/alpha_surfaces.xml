@@ -24,7 +24,4 @@
     <dimen name="popup_smaller_radius">@androidprv:dimen/alpha_style_group_joint_radius</dimen>
     <dimen name="all_apps_header_pill_corner_radius">@androidprv:dimen/alpha_shape_button</dimen>
     <dimen name="overview_actions_button_radius">@androidprv:dimen/alpha_style_expressive_button_radius</dimen>
-
-    <!-- The blur behind a menu under a style that blurs, Dashboard glass's pop-up blur. -->
-    <dimen name="alpha_popup_glass_blur">24dp</dimen>
 </resources>
