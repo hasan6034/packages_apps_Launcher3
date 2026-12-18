@@ -42,6 +42,7 @@
     <string name="home_settings_page_general">General</string>
     <string name="home_settings_app_lock_title">App lock &amp; hidden apps</string>
     <string name="home_settings_app_lock_summary">Hide apps, or lock them behind your screen lock</string>
+    <string name="home_preview_description">Home screen preview</string>
     <string name="home_settings_wallpaper_summary">Opens the wallpaper picker</string>
     <string name="home_settings_lock_screen_title">Lock screen</string>
     <string name="home_settings_lock_screen_summary">Clock and shortcuts, in Alpha Visuals</string>

@@ -17,6 +17,7 @@ package com.android.launcher3.uioverrides
 
 import android.app.ActivityOptions
 import android.app.PendingIntent
+import android.app.WallpaperManager
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.IIntentReceiver
@@ -27,6 +28,7 @@ import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
+import android.graphics.Point
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.IBinder
@@ -184,6 +186,12 @@ open class SystemApiWrapper @Inject constructor(@ApplicationContext context: Con
             )
             .asBitmap()
             .copy(Bitmap.Config.ARGB_8888, true)
+
+    override fun getHomeWallpaperCrop(displaySize: Point): Rect? =
+        mContext
+            .getSystemService(WallpaperManager::class.java)
+            ?.getBitmapCrops(listOf(displaySize), WallpaperManager.FLAG_SYSTEM, false)
+            ?.firstOrNull()
 
     override fun requestDragAndDropPermissions(event: DragEvent): DragAndDropPermissions? =
         DragAndDropPermissions.obtain(event)

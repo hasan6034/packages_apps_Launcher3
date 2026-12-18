@@ -26,6 +26,8 @@ import android.content.Intent;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.ShortcutInfo;
 import android.graphics.Bitmap;
+import android.graphics.Point;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Process;
@@ -183,6 +185,14 @@ public class ApiWrapper {
     /** Captures a snapshot of the host content as a bitmap */
     public Bitmap captureSnapshot(SurfaceControlViewHost host, int width, int height) {
         return BitmapRenderer.createHardwareBitmap(width, height, host.getView()::draw);
+    }
+
+    /**
+     * Returns the part of the home wallpaper's cropped bitmap that a display of the given size
+     * shows, parallax included, or null when only the whole bitmap is known.
+     */
+    public @Nullable Rect getHomeWallpaperCrop(Point displaySize) {
+        return null;
     }
 
     /** Returns permissions obtained from the specified drag event. */

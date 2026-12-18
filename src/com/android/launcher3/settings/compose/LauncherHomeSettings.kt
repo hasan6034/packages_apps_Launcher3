@@ -84,6 +84,7 @@ object LauncherHomeSettingsHost {
         val pageBackdrop = activity.attachLauncherStylePage()
         activity.setContent {
             val navController = rememberNavController()
+            val homePreview = remember { HomePreview(activity.applicationContext) }
             CompositionLocalProvider(
                 LocalPageBackdrop provides pageBackdrop,
                 navController.localNavController(),
@@ -94,7 +95,7 @@ object LauncherHomeSettingsHost {
                         startDestination = ROUTE_HOME,
                     ) {
                         composable(ROUTE_HOME) {
-                            LauncherHomeSettingsScreen(activity = activity)
+                            LauncherHomeSettingsScreen(activity, homePreview)
                         }
                         composable(ROUTE_HOME_SCREEN) { HomeScreenSettingsPage() }
                         composable(ROUTE_APP_DRAWER) { AppDrawerSettingsPage() }
@@ -115,11 +116,11 @@ object LauncherHomeSettingsHost {
 }
 
 /**
- * The top level: one row per page with a summary of what it has set, then the rows that open
- * the wallpaper picker and Alpha Visuals' lock screen section.
+ * The top level: the Home preview, one row per page with a summary of what it has set, then the
+ * rows that open the wallpaper picker and Alpha Visuals' lock screen section.
  */
 @Composable
-private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
+private fun LauncherHomeSettingsScreen(activity: ComponentActivity, homePreview: HomePreview) {
     val context = LocalContext.current
     val navController = LocalNavController.current
     val state = rememberHomeSettingsState()
@@ -162,6 +163,7 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     }
 
     RegularScaffold(title = stringResource(R.string.settings_button_text)) {
+        HomePreviewCard(homePreview)
         Category {
             PageRow(
                 Icons.Outlined.Home,
