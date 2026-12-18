@@ -441,6 +441,8 @@ android_library {
         "com.android.extensions.computercontrol",
         "personalcontext_ace_client",
         "personalcontext_ace_common",
+        // At a glance reads QuickLook's targets.
+        "quicklook-client",
         // Compose dependencies
         "androidx.compose.runtime_runtime",
         "androidx.compose.material3_material3",

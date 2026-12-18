@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- At a glance, across the top row of the first home screen page. -->
+    <dimen name="at_a_glance_title_size">22sp</dimen>
+    <dimen name="at_a_glance_subtitle_size">15sp</dimen>
+    <dimen name="at_a_glance_icon_gap">6dp</dimen>
+    <dimen name="at_a_glance_weather_gap">12dp</dimen>
+</resources>

@@ -16,11 +16,14 @@
 
 package com.android.launcher3.dagger
 
+import android.content.Context
 import com.android.launcher3.ConstantItem
+import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherModel
 import com.android.launcher3.LifecycleTracker
 import com.android.launcher3.ModelReloader
 import com.android.launcher3.dagger.LauncherAppSingleton
+import com.android.launcher3.glance.AtAGlance
 import com.android.launcher3.graphics.ThemeManager.Companion.ICON_FACTORY_DAGGER_KEY
 import com.android.launcher3.graphics.theme.IconThemeFactory
 import com.android.launcher3.graphics.theme.MonoIconThemeFactory
@@ -107,5 +110,14 @@ abstract class LauncherModelModule {
         @Named(POPUP_DATA_MAPPER)
         fun provideFilePopupDataMapper(fileShortcuts: FileSystemShortcuts): PopupDataMapper =
             fileShortcuts
+
+        @Provides
+        @JvmStatic
+        @ElementsIntoSet
+        @Named("MODEL_ITEMS")
+        fun atAGlanceItems(
+            @ApplicationContext context: Context,
+            idp: InvariantDeviceProfile,
+        ): Set<ItemInfo> = AtAGlance.modelItems(context, idp)
     }
 }

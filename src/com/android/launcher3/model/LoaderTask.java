@@ -66,6 +66,7 @@ import com.android.launcher3.backuprestore.LauncherRestoreEventLogger;
 import com.android.launcher3.dagger.ApplicationContext;
 import com.android.launcher3.folder.FolderNameInfos;
 import com.android.launcher3.folder.FolderNameProvider;
+import com.android.launcher3.glance.AtAGlance;
 import com.android.launcher3.homescreenfiles.HomeScreenFile;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesProvider;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUpdate;
@@ -473,6 +474,7 @@ public class LoaderTask implements Runnable {
         if (dbController.loadDefaultFavoritesIfNecessary()) {
             mPrefs.put(PREF_MIGRATION_PENDING, true);
         }
+        AtAGlance.makeRoom(mContext, mIDP, dbController);
 
         synchronized (mBgDataModel) {
             mBgDataModel.clear();
