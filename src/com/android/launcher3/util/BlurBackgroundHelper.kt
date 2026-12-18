@@ -17,6 +17,7 @@
 package com.android.launcher3.util
 
 import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.view.View
 import com.android.launcher3.dagger.ActivityContextSingleton
 import com.android.launcher3.folder.Folder
@@ -39,4 +40,18 @@ constructor() {
     open fun folderCloseComplete() {}
 
     open fun isBlurEnabled() = false
+
+    /**
+     * What shows through the pop-up about to open on [container] when the style draws pop-ups
+     * as glass panes, or null when it doesn't.
+     */
+    open fun createPopupGlass(container: View): PopupGlass? = null
+
+    /** What one pop-up floats over, recorded before it opens. */
+    interface PopupGlass {
+        /** What shows through [pane], one of the pop-up's panes, under its own face. */
+        fun backdrop(pane: View): Drawable
+
+        fun close()
+    }
 }

@@ -32,6 +32,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.util.AttributeSet;
 import android.util.Pair;
 import android.util.Property;
@@ -45,6 +46,7 @@ import android.view.animation.Interpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.annotation.VisibleForTesting;
 
@@ -54,6 +56,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.shortcuts.DeepShortcutView;
+import com.android.launcher3.util.BlurBackgroundHelper;
 import com.android.launcher3.util.RunnableList;
 import com.android.launcher3.util.Themes;
 import com.android.launcher3.views.ActivityContext;
@@ -131,6 +134,10 @@ public abstract class ArrowPopup<T extends ActivityContext> extends AbstractFloa
     private final String mIterateChildrenTag;
 
     protected final int[] mColors;
+
+    // What shows through the panes while the style draws pop-ups as glass.
+    @Nullable
+    private BlurBackgroundHelper.PopupGlass mGlass;
 
     public ArrowPopup(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
@@ -240,6 +247,12 @@ public abstract class ArrowPopup<T extends ActivityContext> extends AbstractFloa
             }
         }
 
+        // Under glass, shortcuts directly in the popup are clear on one pane, as in a container.
+        boolean onePane = mGlass != null && viewGroup == this && totalVisibleShortcuts > 0;
+        if (onePane) {
+            backgroundColor = Color.TRANSPARENT;
+        }
+
         int numVisibleShortcut = 0;
         View lastView = null;
         AnimatorSet colorAnimator = new AnimatorSet();
@@ -284,7 +297,34 @@ public abstract class ArrowPopup<T extends ActivityContext> extends AbstractFloa
         }
 
         colorAnimator.setDuration(0).start();
+        if (mGlass != null && viewGroup == this) {
+            assignGlass(onePane);
+        }
         measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
+    }
+
+    /** Puts each pane's face over what shows through it. */
+    private void assignGlass(boolean onePane) {
+        if (onePane) {
+            setBackground(glassPane(this, getContext().getDrawable(R.drawable.popup_background)));
+            return;
+        }
+        for (int i = 0; i < getChildCount(); i++) {
+            View view = getChildAt(i);
+            if (isShortcutContainer(view) && view.getBackground() != null) {
+                view.setBackground(glassPane(view, view.getBackground()));
+            }
+        }
+    }
+
+    private Drawable glassPane(View pane, Drawable face) {
+        return face instanceof GlassPane ? face : new GlassPane(mGlass.backdrop(pane), face);
+    }
+
+    private static final class GlassPane extends LayerDrawable {
+        GlassPane(Drawable backdrop, Drawable face) {
+            super(new Drawable[] {backdrop, face});
+        }
     }
 
     /**
@@ -331,6 +371,12 @@ public abstract class ArrowPopup<T extends ActivityContext> extends AbstractFloa
     protected void setupForDisplay() {
         setVisibility(View.INVISIBLE);
         mIsOpen = true;
+        if (mGlass != null) {
+            mGlass.close();
+        }
+        // Recorded before the popup joins the container, so the popup isn't behind itself.
+        mGlass = mActivityContext.getActivityComponent().getBlurBackgroundHelper()
+                .createPopupGlass(getPopupContainer());
         getPopupContainer().addView(this);
         orientAboutObject();
     }
@@ -346,10 +392,14 @@ public abstract class ArrowPopup<T extends ActivityContext> extends AbstractFloa
      * @param show If true, shows arrow (when applicable), otherwise hides arrow.
      */
     public void showArrow(boolean show) {
-        mArrow.setVisibility(show && shouldAddArrow() ? VISIBLE : INVISIBLE);
+        mArrow.setVisibility(show && shouldAddArrow() && mGlass == null ? VISIBLE : INVISIBLE);
     }
 
     protected void addArrow() {
+        // The pointer is a solid shape; it can't be glass.
+        if (mGlass != null) {
+            return;
+        }
         getPopupContainer().addView(mArrow);
         mArrow.setX(getX() + getArrowLeft());
 
@@ -742,6 +792,10 @@ public abstract class ArrowPopup<T extends ActivityContext> extends AbstractFloa
         mDeferContainerRemoval = false;
         getPopupContainer().removeView(this);
         getPopupContainer().removeView(mArrow);
+        if (mGlass != null) {
+            mGlass.close();
+            mGlass = null;
+        }
         mOnCloseCallbacks.executeAllAndClear();
     }
 

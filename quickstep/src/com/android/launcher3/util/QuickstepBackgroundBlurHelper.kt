@@ -17,13 +17,19 @@
 package com.android.launcher3.util
 
 import android.graphics.Canvas
+import android.graphics.ColorFilter
 import android.graphics.Outline
+import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.RenderNode
 import android.graphics.Shader
+import android.graphics.drawable.Drawable
 import android.view.View
+import com.android.internal.R as InternalR
 import com.android.internal.graphics.drawable.BackgroundBlurDrawable
 import com.android.launcher3.Flags.blurOnMoreSurfaces
 import com.android.launcher3.R
@@ -153,5 +159,101 @@ constructor(
 
     override fun isBlurEnabled(): Boolean {
         return blurOnMoreSurfaces() && blurState.value
+    }
+
+    override fun createPopupGlass(container: View): PopupGlass? =
+        if (container.resources.getBoolean(InternalR.bool.alpha_style_blur)) {
+            QuickstepPopupGlass(container)
+        } else {
+            null
+        }
+
+    /**
+     * Each pane blurs the wallpaper behind the window, like a folder, and the window's own
+     * content as it was drawn before the pop-up opened. The content's views stay live: the
+     * recording draws their display lists.
+     */
+    private inner class QuickstepPopupGlass(private val container: View) : PopupGlass {
+        private val blurRadius = container.resources.getDimension(R.dimen.alpha_popup_glass_blur)
+        private val content =
+            RenderNode("popupGlass").apply {
+                val canvas = beginRecording(container.width, container.height)
+                try {
+                    container.draw(canvas)
+                } finally {
+                    endRecording()
+                }
+                setPosition(0, 0, container.width, container.height)
+                setRenderEffect(
+                    RenderEffect.createBlurEffect(blurRadius, blurRadius, Shader.TileMode.CLAMP)
+                )
+            }
+
+        private val wallpaperBlurs = mutableListOf<BackgroundBlurDrawable>()
+
+        override fun backdrop(pane: View): Drawable = Backdrop(pane)
+
+        override fun close() {
+            wallpaperBlurs.forEach { it.setVisible(false, false) }
+            wallpaperBlurs.clear()
+            content.discardDisplayList()
+        }
+
+        /** Without blur, the opaque panel: the pane's coat alone would show the content sharp. */
+        private inner class Backdrop(private val pane: View) : Drawable() {
+            private val corner = Themes.getDialogCornerRadius(pane.context)
+            private val panel = pane.context.getColor(R.color.materialColorSurfaceContainer)
+            private val wallpaper: BackgroundBlurDrawable? =
+                container.viewRootImpl?.createBackgroundBlurDrawable()?.apply {
+                    setBlurRadius(blurRadius.toInt())
+                    setCornerRadius(corner)
+                    wallpaperBlurs += this
+                }
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            private val path = Path()
+            private val rect = RectF()
+            private val paneAt = kotlin.IntArray(2)
+            private val containerAt = kotlin.IntArray(2)
+
+            override fun draw(canvas: Canvas) {
+                rect.set(bounds)
+                if (rect.isEmpty) return
+                path.reset()
+                path.addRoundRect(rect, corner, corner, Path.Direction.CW)
+                if (!blurState.value || !canvas.isHardwareAccelerated) {
+                    paint.color = panel
+                    canvas.drawPath(path, paint)
+                    return
+                }
+                wallpaper?.let {
+                    it.bounds = bounds
+                    it.draw(canvas)
+                }
+                if (!content.hasDisplayList()) return
+                pane.getLocationInWindow(paneAt)
+                container.getLocationInWindow(containerAt)
+                val saved = canvas.save()
+                canvas.clipPath(path)
+                canvas.translate(
+                    (containerAt[0] - paneAt[0]).toFloat(),
+                    (containerAt[1] - paneAt[1]).toFloat(),
+                )
+                canvas.drawRenderNode(content)
+                canvas.restoreToCount(saved)
+            }
+
+            // Glass casts no shadow: under a translucent pane it would darken the glass.
+            override fun getOutline(outline: Outline) {
+                outline.setRoundRect(bounds, corner)
+                outline.alpha = 0f
+            }
+
+            override fun setAlpha(alpha: Int) {}
+
+            override fun setColorFilter(colorFilter: ColorFilter?) {}
+
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity() = PixelFormat.TRANSLUCENT
+        }
     }
 }
