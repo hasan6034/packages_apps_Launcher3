@@ -10,6 +10,9 @@ import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.util.ComponentKey;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class IconDatabase {
 
     private static final String PREF_FILE_NAME = BuildConfig.APPLICATION_ID + ".ICON_DATABASE";
@@ -89,6 +92,28 @@ public class IconDatabase {
         } catch (IllegalStateException e) {
             return false;
         }
+    }
+
+    /** Every per-app icon choice, by app: a pack, or a pack and one of its drawables. */
+    public static Map<ComponentKey, String> getComponentOverrides(Context context) {
+        final Map<ComponentKey, String> overrides = new HashMap<>();
+        try {
+            for (Map.Entry<String, ?> entry : getIconPackPrefs(context).getAll().entrySet()) {
+                final ComponentKey key = ComponentKey.fromString(entry.getKey());
+                if (key != null && entry.getValue() instanceof String) {
+                    overrides.put(key, (String) entry.getValue());
+                }
+            }
+        } catch (IllegalStateException e) {
+            // Credential-encrypted storage is still locked.
+        }
+        return overrides;
+    }
+
+    /** The icon pack named by a value {@link #getComponentOverrides} returned. */
+    public static String packOf(String value) {
+        final int idx = value.indexOf(DRAWABLE_SEPARATOR);
+        return idx == -1 ? value : value.substring(0, idx);
     }
 
     public static void resetForComponent(Context context, ComponentKey key) {

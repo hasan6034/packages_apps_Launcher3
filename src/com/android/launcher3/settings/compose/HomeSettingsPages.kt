@@ -236,6 +236,15 @@ internal fun IconsSettingsPage() {
                 checked = { state.homeThemedIcons.value },
                 onCheckedChange = { state.homeThemedIcons.set(it) },
             )
+
+            val editedSummary = editedAppsSummary(rememberEditedAppCount())
+            Preference(
+                model = object : PreferenceModel {
+                    override val title = stringResource(R.string.edited_apps_title)
+                    override val summary = { editedSummary }
+                    override val onClick = { navController.navigate(ROUTE_EDITED_APPS) }
+                }
+            )
         }
 
         if (BuildConfig.NOTIFICATION_DOTS_ENABLED) {

@@ -5,6 +5,7 @@
 
 package com.android.launcher3.util
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.LauncherApps
@@ -47,6 +48,23 @@ object CustomAppNameStore {
     @JvmStatic
     fun hasCustomName(context: Context, info: ItemInfo): Boolean =
         getCustomName(context, info) != null
+
+    /** Every custom name, by the app and user it renames. */
+    @JvmStatic
+    fun allCustomNames(context: Context): Map<ComponentKey, String> =
+        prefs(context).all.entries.mapNotNull { (key, value) ->
+            val name = value as? String ?: return@mapNotNull null
+            val userId = key.substringAfterLast('/').toIntOrNull() ?: return@mapNotNull null
+            val component =
+                ComponentName.unflattenFromString(key.substringBeforeLast('/'))
+                    ?: return@mapNotNull null
+            ComponentKey(component, UserHandle.of(userId)) to name
+        }.toMap()
+
+    @JvmStatic
+    fun removeCustomName(context: Context, component: ComponentName, user: UserHandle) {
+        prefs(context).edit().remove(keyFor(component.packageName, component.className, user)).apply()
+    }
 
     @JvmStatic
     fun removeCustomNamesForPackage(context: Context, packageName: String, user: UserHandle) {

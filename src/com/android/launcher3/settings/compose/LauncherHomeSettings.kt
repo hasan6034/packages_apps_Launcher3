@@ -69,6 +69,7 @@ private const val ROUTE_ICONS = "icons"
 private const val ROUTE_GENERAL = "general"
 internal const val ROUTE_ICON_PACK = "icon_pack"
 internal const val ROUTE_APP_GRID = "app_grid"
+internal const val ROUTE_EDITED_APPS = "edited_apps"
 private const val ACTION_ALPHA_VISUALS = "com.alpha.visuals.action.VISUALS"
 private const val EXTRA_VISUALS_SECTION = "section"
 private const val SECTION_LOCKSCREEN = "lockscreen"
@@ -99,6 +100,7 @@ object LauncherHomeSettingsHost {
                         composable(ROUTE_APP_DRAWER) { AppDrawerSettingsPage() }
                         composable(ROUTE_ICONS) { IconsSettingsPage() }
                         composable(ROUTE_GENERAL) { GeneralSettingsPage() }
+                        composable(ROUTE_EDITED_APPS) { EditedAppsScreen() }
                         composable(ROUTE_ICON_PACK) {
                             IconPackSettingsScreen()
                         }

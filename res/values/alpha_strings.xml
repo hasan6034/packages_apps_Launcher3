@@ -25,6 +25,16 @@
     <string name="home_settings_summary_labels">Labels</string>
     <string name="home_settings_summary_themed">Themed icons</string>
     <string name="home_settings_summary_swipe_search">Swipe to search</string>
+    <string name="edited_apps_title">Edited apps</string>
+    <string name="edited_apps_none">None</string>
+    <plurals name="edited_apps_count">
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> app</item>
+        <item quantity="other"><xliff:g id="count">%d</xliff:g> apps</item>
+    </plurals>
+    <string name="edited_apps_icon_from">Icon from <xliff:g id="pack">%1$s</xliff:g></string>
+    <string name="edited_apps_named">Named “<xliff:g id="name">%1$s</xliff:g>”</string>
+    <string name="edited_apps_empty">No app has a changed icon or name.</string>
+    <string name="edited_apps_hint">To change an app\'s icon or name, long-press it on the home screen or in the app drawer.</string>
 
     <!-- App grid -->
     <string name="app_grid_title">App grid</string>
