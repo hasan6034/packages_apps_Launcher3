@@ -17,11 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.android.launcher3.BuildConfig
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherFiles
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.R
 import com.android.launcher3.SessionCommitReceiver
 import com.android.launcher3.customization.IconDatabase
+import com.android.launcher3.glance.AtAGlance
 import com.android.launcher3.graphics.ThemeManager
 import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.widget.dialog.AlertDialogButton
@@ -32,6 +34,7 @@ import com.android.settingslib.spa.widget.scaffold.RegularScaffold
 import com.android.settingslib.spa.widget.ui.Category
 
 internal const val KEY_MINUS_ONE = "pref_enable_minus_one"
+private const val ACTION_AT_A_GLANCE_SOURCES = "com.alpha.settings.action.AT_A_GLANCE"
 private const val SEARCH_PACKAGE = "com.google.android.googlequicksearchbox"
 private const val SUGGESTIONS_PACKAGE = "com.google.android.as"
 
@@ -46,6 +49,7 @@ internal class HomeSettingsState(
     val sleepGesture: BooleanPrefState,
     val addIconToHome: BooleanPrefState,
     val desktopShowLabels: BooleanPrefState,
+    val atAGlance: BooleanPrefState,
     val showHotseatQsb: BooleanPrefState,
     val enableMinusOne: BooleanPrefState,
     val drawerShowLabels: BooleanPrefState,
@@ -94,6 +98,12 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
         addIconToHome = rememberBooleanPref(prefs, SessionCommitReceiver.ADD_ICON_PREFERENCE_KEY, true),
         desktopShowLabels =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_DESKTOP_LABELS.sharedPrefKey, true),
+        atAGlance =
+            rememberBooleanPref(
+                prefs,
+                AtAGlance.SHOW.sharedPrefKey,
+                AtAGlance.SHOW.defaultValue,
+            ),
         showHotseatQsb =
             rememberBooleanPref(prefs, LauncherPrefs.SHOW_HOTSEAT_QSB.sharedPrefKey, false),
         enableMinusOne = rememberBooleanPref(prefs, KEY_MINUS_ONE, true),
@@ -107,7 +117,7 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
     )
 }
 
-/** Home screen: its layout, the search bar and the Google app page, and its gestures. */
+/** Home screen: its layout, what sits above and below the icons, and its gestures. */
 @Composable
 internal fun HomeScreenSettingsPage() {
     val state = rememberHomeSettingsState()
@@ -148,22 +158,55 @@ internal fun HomeScreenSettingsPage() {
             )
         }
 
-        if (state.hasSearchApp) {
-            Category(title = stringResource(R.string.home_settings_category_search_pages)) {
-                val qsbSummary = stringResource(R.string.pref_show_hotseat_qsb_summary)
-                LauncherSwitchItem(
-                    title = stringResource(R.string.pref_show_hotseat_qsb_title),
-                    summary = { qsbSummary },
-                    checked = { state.showHotseatQsb.value },
-                    onCheckedChange = { state.showHotseatQsb.set(it) },
-                )
+        Category(title = stringResource(R.string.home_settings_category_top)) {
+            val context = LocalContext.current
+            val glanceSummary = stringResource(R.string.at_a_glance_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.at_a_glance_title),
+                summary = { glanceSummary },
+                checked = { state.atAGlance.value },
+                onCheckedChange = {
+                    state.atAGlance.set(it)
+                    LauncherAppState.getInstance(context).model.forceReload("AtAGlance")
+                },
+            )
 
+            val sourcesIntent = remember(context) {
+                Intent(ACTION_AT_A_GLANCE_SOURCES).takeIf {
+                    it.resolveActivity(context.packageManager) != null
+                }
+            }
+            if (sourcesIntent != null) {
+                val sourcesSummary = stringResource(R.string.at_a_glance_sources_summary)
+                Preference(
+                    model = object : PreferenceModel {
+                        override val title = stringResource(R.string.at_a_glance_sources_title)
+                        override val summary = { sourcesSummary }
+                        override val enabled = { state.atAGlance.value }
+                        override val onClick = { context.startActivity(sourcesIntent) }
+                    }
+                )
+            }
+
+            if (state.hasSearchApp) {
                 val minusOneSummary = stringResource(R.string.pref_show_google_now_summary)
                 LauncherSwitchItem(
                     title = stringResource(R.string.title_show_google_app),
                     summary = { minusOneSummary },
                     checked = { state.enableMinusOne.value },
                     onCheckedChange = { state.enableMinusOne.set(it) },
+                )
+            }
+        }
+
+        if (state.hasSearchApp) {
+            Category(title = stringResource(R.string.home_settings_category_dock)) {
+                val qsbSummary = stringResource(R.string.pref_show_hotseat_qsb_summary)
+                LauncherSwitchItem(
+                    title = stringResource(R.string.pref_show_hotseat_qsb_title),
+                    summary = { qsbSummary },
+                    checked = { state.showHotseatQsb.value },
+                    onCheckedChange = { state.showHotseatQsb.set(it) },
                 )
             }
         }

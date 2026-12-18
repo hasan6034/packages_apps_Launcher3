@@ -125,6 +125,7 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
     val state = rememberHomeSettingsState()
 
     val locked = stringResource(R.string.home_settings_summary_locked)
+    val glance = stringResource(R.string.at_a_glance_title)
     val searchBar = stringResource(R.string.home_settings_summary_search_bar)
     val googleApp = stringResource(R.string.home_settings_summary_google_app)
     val labels = stringResource(R.string.home_settings_summary_labels)
@@ -134,6 +135,7 @@ private fun LauncherHomeSettingsScreen(activity: ComponentActivity) {
         listOfNotNull(
                 state.activeGridLabel.ifEmpty { null },
                 locked.takeIf { state.workspaceLock.value },
+                glance.takeIf { state.atAGlance.value },
                 searchBar.takeIf { state.hasSearchApp && state.showHotseatQsb.value },
                 googleApp.takeIf { state.hasSearchApp && state.enableMinusOne.value },
             )

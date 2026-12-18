@@ -9,7 +9,12 @@
     <string name="home_settings_category_home">Home screen</string>
     <string name="home_settings_category_drawer">App drawer</string>
     <string name="home_settings_category_layout">Layout</string>
-    <string name="home_settings_category_search_pages">Search and pages</string>
+    <string name="home_settings_category_top">Top of the screen</string>
+    <string name="home_settings_category_dock">Dock</string>
+    <string name="at_a_glance_title">At a glance</string>
+    <string name="at_a_glance_summary">The date and weather, or what comes next, above the icons on the first page</string>
+    <string name="at_a_glance_sources_title">What it shows</string>
+    <string name="at_a_glance_sources_summary">Weather, calendar, alarms and media, in AlphaSettings</string>
     <string name="home_settings_category_gestures">Gestures</string>
     <string name="home_settings_category_search">Search</string>
     <string name="home_settings_category_notifications">Notifications</string>
