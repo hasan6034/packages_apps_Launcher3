@@ -583,7 +583,11 @@ android_app {
         "launcher.quickstep.protolog.pb",
     ],
 
-    resource_dirs: ["quickstep/res"],
+    // res-alpha comes last so its palette and shape overrides win over res and quickstep/res.
+    resource_dirs: [
+        "quickstep/res",
+        "quickstep/res-alpha",
+    ],
 
     additional_manifests: [
         "quickstep/AndroidManifest-launcher.xml",

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The launcher's own surfaces on the palette's roles and the shape layer, under every style
+     and Stock. AOSP defines several of these again in values-night, -v31, -night-v31 and -v33,
+     so each one is repeated there, or AOSP's more specific value would still win. -->
+<resources xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+    <!-- Floating panels: menus, folders, bottom sheets and tooltips. -->
+    <color name="materialColorSurfaceContainer">@androidprv:color/alpha_role_panel</color>
+    <color name="popup_color_primary_light">@androidprv:color/alpha_role_panel</color>
+    <color name="popup_color_primary_dark">@androidprv:color/alpha_role_panel</color>
+    <color name="folder_background_light">@androidprv:color/alpha_role_panel</color>
+    <color name="folder_background_dark">@androidprv:color/alpha_role_panel</color>
+    <!-- A closed folder grows into its panel, so both share a colour. -->
+    <color name="folder_preview_light">@androidprv:color/alpha_role_panel</color>
+    <color name="folder_preview_dark">@androidprv:color/alpha_role_panel</color>
+    <!-- Recents' backdrop when the style doesn't blur. -->
+    <color name="overview_scrim">@androidprv:color/alpha_role_page</color>
+    <color name="overview_scrim_dark">@androidprv:color/alpha_role_page</color>
+
+    <!-- Each token keeps AOSP's corner under Stock with the Native shape. -->
+    <dimen name="popup_smaller_radius">@androidprv:dimen/alpha_style_group_joint_radius</dimen>
+    <dimen name="all_apps_header_pill_corner_radius">@androidprv:dimen/alpha_shape_button</dimen>
+    <dimen name="overview_actions_button_radius">@androidprv:dimen/alpha_style_expressive_button_radius</dimen>
+</resources>

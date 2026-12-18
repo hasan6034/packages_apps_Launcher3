@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:androidprv="http://schemas.android.com/apk/prv/res/android">
+    <color name="overview_scrim">@androidprv:color/alpha_role_page</color>
+    <color name="overview_scrim_dark">@androidprv:color/alpha_role_page</color>
+</resources>
