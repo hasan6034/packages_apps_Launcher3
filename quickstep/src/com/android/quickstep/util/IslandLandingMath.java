@@ -10,10 +10,13 @@ package com.android.quickstep.util;
  */
 public final class IslandLandingMath {
 
-    /** Critically damped springs, measured from HyperOS: the window shrinks faster than it climbs. */
-    public static final float STIFFNESS_X = 50f;
-    public static final float STIFFNESS_Y = 18f;
-    public static final float STIFFNESS_SIZE = 52f;
+    /**
+     * Critically damped springs. As on HyperOS the window shrinks faster than it climbs, so it is
+     * a pill below the camera first; it is as good as docked after half a second.
+     */
+    public static final float STIFFNESS_X = 160f;
+    public static final float STIFFNESS_Y = 120f;
+    public static final float STIFFNESS_SIZE = 190f;
 
     /** Corner of a window too tall to have round ends, as SystemUI's pill. */
     public static final float MAX_CORNER_DP = 36f;
