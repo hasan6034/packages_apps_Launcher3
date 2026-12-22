@@ -51,6 +51,8 @@ import com.android.launcher3.views.FloatingIconView;
 import com.android.launcher3.views.FloatingView;
 import com.android.launcher3.widget.LauncherAppWidgetHostView;
 import com.android.quickstep.util.ActiveGestureLog;
+import com.android.quickstep.util.IslandLanding;
+import com.android.quickstep.util.IslandLandingMath;
 import com.android.quickstep.util.RectFSpringAnim;
 import com.android.quickstep.util.ScalingWorkspaceRevealAnim;
 import com.android.quickstep.util.TaskViewSimulator;
@@ -132,6 +134,13 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
 
         mContainer.getRootView().setForceHideBackArrow(true);
 
+        IslandLanding islandLanding = IslandLanding.forClosingApp(mContext, mDp, runningTaskTarget,
+                !mHandOffAnimationToHome && !appCanEnterPip && !mIsSwipeForSplit
+                        && targetTaskView == null /* canLand */);
+        if (islandLanding != null) {
+            return createIslandHomeAnimationFactory(islandLanding);
+        }
+
         if (mHandOffAnimationToHome || !canUseWorkspaceView || appCanEnterPip || mIsSwipeForSplit) {
             return new LauncherHomeAnimationFactory() {
 
@@ -147,6 +156,34 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
                     isTargetTranslucent, runningTaskTarget);
         }
         return createIconHomeAnimationFactory(workspaceView, targetTaskView);
+    }
+
+    /** The app has something in the dynamic island: its window closes into the pill. */
+    private HomeAnimationFactory createIslandHomeAnimationFactory(IslandLanding landing) {
+        return new LauncherHomeAnimationFactory() {
+            @NonNull
+            @Override
+            public IslandLanding getIslandLanding() {
+                return landing;
+            }
+
+            @NonNull
+            @Override
+            public RectF getWindowTargetRect() {
+                return landing.getTargetRect();
+            }
+
+            @Override
+            public void setAnimation(RectFSpringAnim anim) {
+                super.setAnimation(anim);
+                landing.attachTo(anim);
+            }
+
+            @Override
+            protected float getWindowAlpha(float progress) {
+                return IslandLandingMath.windowAlpha(progress);
+            }
+        };
     }
 
     private HomeAnimationFactory createIconHomeAnimationFactory(

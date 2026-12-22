@@ -305,6 +305,12 @@ constructor(
             systemUiProxy?.updateContextualEduStats(isTrackpadGesture, gestureType.name)
         }
 
+    /** An app that has something in the dynamic island is closing; see IslandLanding. */
+    fun startIslandLanding(landing: Bundle) =
+        executeWithErrorLog({ "Failed call startIslandLanding" }) {
+            systemUiProxy?.startIslandLanding(landing)
+        }
+
     fun setHomeRotationEnabled(enabled: Boolean) =
         executeWithErrorLog({ "Failed call setHomeRotationEnabled" }) {
             systemUiProxy?.setHomeRotationEnabled(enabled)

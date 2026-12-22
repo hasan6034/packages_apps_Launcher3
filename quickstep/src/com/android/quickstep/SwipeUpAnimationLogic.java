@@ -43,8 +43,10 @@ import com.android.launcher3.views.ClipIconView;
 import com.android.quickstep.RemoteTargetGluer.RemoteTargetHandle;
 import com.android.quickstep.orientation.RecentsPagedOrientationHandler;
 import com.android.quickstep.util.AnimatorControllerWithResistance;
+import com.android.quickstep.util.IslandLanding;
 import com.android.quickstep.util.RectFSpringAnim;
 import com.android.quickstep.util.RectFSpringAnim.DefaultSpringConfig;
+import com.android.quickstep.util.RectFSpringAnim.IslandSpringConfig;
 import com.android.quickstep.util.RectFSpringAnim.TaskbarHotseatSpringConfig;
 import com.android.quickstep.util.RectFSpringAnim.WidgetSpringConfig;
 import com.android.quickstep.util.SurfaceTransaction.SurfaceProperties;
@@ -199,6 +201,12 @@ public abstract class SwipeUpAnimationLogic implements
          */
         public boolean isWidget() {
             return false;
+        }
+
+        /** The dynamic island landing the window closes into, or null for any other target. */
+        @Nullable
+        public IslandLanding getIslandLanding() {
+            return null;
         }
 
         public @NonNull RectF getWindowTargetRect() {
@@ -401,7 +409,9 @@ public abstract class SwipeUpAnimationLogic implements
         boolean useTaskbarHotseatParams =
                 mDp.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent()
                 && homeAnimationFactory.isInHotseat();
-        RectFSpringAnim anim = new RectFSpringAnim(useTaskbarHotseatParams
+        RectFSpringAnim anim = new RectFSpringAnim(homeAnimationFactory.getIslandLanding() != null
+                ? new IslandSpringConfig(mContext, mDp, startRect, targetRect)
+                : useTaskbarHotseatParams
                 ? new TaskbarHotseatSpringConfig(mContext, mDp, startRect, targetRect)
                 : (homeAnimationFactory.isWidget()
                         ? new WidgetSpringConfig(mContext, mDp, startRect, targetRect)
@@ -494,7 +504,21 @@ public abstract class SwipeUpAnimationLogic implements
             if (mTargetTaskView == null) {
                 mHomeToWindowPositionMap.mapRect(mWindowCurrentRect, currentRect);
 
-                if (mAnimationFactory.isWidget()) {
+                IslandLanding island = mAnimationFactory.getIslandLanding();
+                if (island != null) {
+                    // Cropped from the bottom, not squashed: the window's top becomes the pill.
+                    float scale = mWindowCurrentRect.width() / mCropRectF.width();
+                    float croppedHeight = Math.min(
+                            mWindowCurrentRect.height() / scale, mCropRectF.height());
+                    new RectF(mCropRectF.left, mCropRectF.top, mCropRectF.right,
+                            mCropRectF.top + croppedHeight).round(mCropRect);
+                    mMatrix.setScale(scale, scale);
+                    mMatrix.postTranslate(mWindowCurrentRect.left - mCropRectF.left * scale,
+                            mWindowCurrentRect.top - mCropRectF.top * scale);
+                    // The radius is scaled along with the window.
+                    cornerRadius = island.getCornerRadius(
+                            mStartRadius * scale, progress, mWindowCurrentRect) / scale;
+                } else if (mAnimationFactory.isWidget()) {
                     RectF cropRectF = new RectF();
                     float scale;
                     if (mCropRectF.height() > mCropRectF.width()) {

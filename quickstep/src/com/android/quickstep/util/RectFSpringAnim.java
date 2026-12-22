@@ -129,6 +129,8 @@ public class RectFSpringAnim extends SurfaceReleaseCheck {
     protected final float mDampingX;
     protected final float mDampingY;
     protected final float mRectStiffness;
+    private final boolean mIsIslandLanding;
+    private final PointF mStartVelocityPxPerS = new PointF();
 
     public RectFSpringAnim(SpringConfig config) {
         mStartRect = config.startRect;
@@ -143,12 +145,23 @@ public class RectFSpringAnim extends SurfaceReleaseCheck {
         mDampingX = config.dampingX;
         mDampingY = config.dampingY;
         mRectStiffness = config.rectStiffness;
+        mIsIslandLanding = config.isIslandLanding;
 
         mCurrentY = getTrackedYFromRect(mStartRect);
     }
 
     public RectF getTargetRect() {
         return mTargetRect;
+    }
+
+    /** Whether the window closes into the dynamic island, whose place does not move. */
+    public boolean isIslandLanding() {
+        return mIsIslandLanding;
+    }
+
+    /** The velocity the springs were started with. */
+    public PointF getStartVelocityPxPerS() {
+        return mStartVelocityPxPerS;
     }
 
     private float getTrackedYFromRect(RectF rect) {
@@ -235,6 +248,14 @@ public class RectFSpringAnim extends SurfaceReleaseCheck {
                 xVelocityPxPerS, minVelocityXPxPerS, maxVelocityXPxPerS, fallOffFactor);
         yVelocityPxPerS = adjustVelocity(
                 yVelocityPxPerS, minVelocityYPxPerS, maxVelocityYPxPerS, fallOffFactor);
+        if (mIsIslandLanding) {
+            // Straight to the camera: flying past it would take the window off the screen.
+            xVelocityPxPerS = IslandLandingMath.launchVelocity(
+                    velocityPxPerMs.x * 1000, startX, endX, mStiffnessX);
+            yVelocityPxPerS = IslandLandingMath.launchVelocity(
+                    velocityPxPerMs.y * 1000, startY, endY, mStiffnessY);
+        }
+        mStartVelocityPxPerS.set(xVelocityPxPerS, yVelocityPxPerS);
 
         mRectXSpring =
                 new SpringAnimation(this, RECT_CENTER_X)
@@ -257,14 +278,17 @@ public class RectFSpringAnim extends SurfaceReleaseCheck {
                         .setStartVelocity(yVelocityPxPerS)
                         .addEndListener(onYEndListener);
 
-        float dampingZ = rp.getFloat(R.dimen.swipe_up_rect_scale_damping_ratio_v2);
+        float dampingZ = mIsIslandLanding
+                ? SpringForce.DAMPING_RATIO_NO_BOUNCY
+                : rp.getFloat(R.dimen.swipe_up_rect_scale_damping_ratio_v2);
         mRectScaleAnim =
                 new SpringAnimation(this, RECT_SCALE_PROGRESS)
                         .setSpring(
                                 new SpringForce(1f)
                                         .setStiffness(mRectStiffness)
                                         .setDampingRatio(dampingZ))
-                        .setStartVelocity(velocityPxPerMs.y * minVisibleChange)
+                        .setStartVelocity(
+                                mIsIslandLanding ? 0f : velocityPxPerMs.y * minVisibleChange)
                         .setMaxValue(1f)
                         .setMinimumVisibleChange(minVisibleChange)
                         .addEndListener((animation, canceled, value, velocity) -> {
@@ -419,6 +443,7 @@ public class RectFSpringAnim extends SurfaceReleaseCheck {
         protected float rectStiffness;
         protected float minVisChange;
         protected int maxVelocityPxPerS;
+        protected boolean isIslandLanding;
 
         private SpringConfig(Context context, RectF start, RectF target) {
             startRect = start;
@@ -487,6 +512,23 @@ public class RectFSpringAnim extends SurfaceReleaseCheck {
             stiffnessX = rp.getFloat(R.dimen.widget_x_stiffness);
             stiffnessY = rp.getFloat(R.dimen.widget_y_stiffness);
             rectStiffness = rp.getFloat(R.dimen.widget_rect_scale_stiffness);
+        }
+    }
+
+    /**
+     * Spring configuration parameters for a window closing into the dynamic island.
+     */
+    public static class IslandSpringConfig extends DefaultSpringConfig {
+        public IslandSpringConfig(Context context, DeviceProfile deviceProfile,
+                RectF startRect, RectF targetRect) {
+            super(context, deviceProfile, startRect, targetRect);
+            tracking = TRACKING_TOP;
+            stiffnessX = IslandLandingMath.STIFFNESS_X;
+            stiffnessY = IslandLandingMath.STIFFNESS_Y;
+            dampingX = SpringForce.DAMPING_RATIO_NO_BOUNCY;
+            dampingY = SpringForce.DAMPING_RATIO_NO_BOUNCY;
+            rectStiffness = IslandLandingMath.STIFFNESS_SIZE;
+            isIslandLanding = true;
         }
     }
 

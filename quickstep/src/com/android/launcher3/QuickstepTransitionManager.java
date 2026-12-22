@@ -157,9 +157,12 @@ import com.android.quickstep.util.AlreadyStartedBackAnimState;
 import com.android.quickstep.util.AnimatorBackState;
 import com.android.quickstep.util.BackAnimState;
 import com.android.quickstep.util.CrossDisplayMoveTransition;
+import com.android.quickstep.util.IslandLanding;
+import com.android.quickstep.util.IslandLandingMath;
 import com.android.quickstep.util.MultiValueUpdateListener;
 import com.android.quickstep.util.RectFSpringAnim;
 import com.android.quickstep.util.RectFSpringAnim.DefaultSpringConfig;
+import com.android.quickstep.util.RectFSpringAnim.IslandSpringConfig;
 import com.android.quickstep.util.RectFSpringAnim.WidgetSpringConfig;
 import com.android.quickstep.util.ScalingWorkspaceRevealAnim;
 import com.android.quickstep.util.SurfaceTransaction;
@@ -1716,8 +1719,13 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             }
         }
 
+        IslandLanding islandLanding = IslandLanding.forClosingApp(
+                mLauncher, mDeviceProfile, runningTaskTarget, true /* canLand */);
+
         // Get floating view and target rect.
-        if (launcherView instanceof LauncherAppWidgetHostView) {
+        if (islandLanding != null) {
+            targetRect.set(islandLanding.getTargetRect());
+        } else if (launcherView instanceof LauncherAppWidgetHostView) {
             Size windowSize = new Size(mDeviceProfile.getDeviceProperties().getWidthPx(),
                     mDeviceProfile.getDeviceProperties().getHeightPx());
             int fallbackBackgroundColor =
@@ -1737,7 +1745,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             targetRect.set(getDefaultWindowTargetRect());
         }
 
-        RectFSpringAnim anim = new RectFSpringAnim(floatingWidget != null
+        RectFSpringAnim anim = new RectFSpringAnim(islandLanding != null
+                ? new IslandSpringConfig(
+                        mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect)
+                : floatingWidget != null
                 && Flags.widgetReturnAnimationMinorFixes()
                 ? new WidgetSpringConfig(
                         mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect)
@@ -1746,7 +1757,30 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         // Hook up floating views to the closing window animators.
         // note the coordinate of closingWindowStartRect is based on launcher
-        if (floatingIconView != null) {
+        if (islandLanding != null) {
+            islandLanding.attachTo(anim);
+            anim.addOnUpdateListener(new SpringAnimRunner(targets, targetRect,
+                    closingWindowStartRectF, mLauncher, startWindowCornerRadius) {
+                private final RectF mWindowRect = new RectF(closingWindowStartRectF);
+
+                @Override
+                public void onUpdate(RectF currentRectF, float progress) {
+                    mWindowRect.set(currentRectF);
+                    super.onUpdate(currentRectF, progress);
+                }
+
+                @Override
+                public float getCornerRadius(float progress) {
+                    return islandLanding.getCornerRadius(
+                            startWindowCornerRadius, progress, mWindowRect);
+                }
+
+                @Override
+                protected float getWindowAlpha(float progress) {
+                    return IslandLandingMath.windowAlpha(progress);
+                }
+            });
+        } else if (floatingIconView != null) {
             anim.addAnimatorListener(floatingIconView);
             floatingIconView.setOnTargetChangeListener(anim::onTargetPositionChanged);
             floatingIconView.setFastFinishRunnable(anim::end);
@@ -2053,9 +2087,12 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 // layout bounds.
                 skipAllAppsScale = true;
             } else {
+                // The island is not part of the workspace: its place must not follow the scaling.
+                boolean toIsland = rectFSpringAnim.isIslandLanding();
                 anim.play(
-                        new ScalingWorkspaceRevealAnim(mLauncher, rectFSpringAnim,
-                                rectFSpringAnim.getTargetRect(),
+                        new ScalingWorkspaceRevealAnim(mLauncher,
+                                toIsland ? null : rectFSpringAnim,
+                                toIsland ? null : rectFSpringAnim.getTargetRect(),
                                 !fromPredictiveBack /* playAlphaReveal */,
                                 true /* playBlur */).getAnimators());
 
@@ -2063,6 +2100,13 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 playWorkspaceReveal = false;
             }
         } else {
+            for (RemoteAnimationTarget target : appTargets) {
+                if (target.mode == MODE_CLOSING) {
+                    // Only tells the island that the app is going.
+                    IslandLanding.forClosingApp(
+                            mLauncher, mDeviceProfile, target, false /* canLand */);
+                }
+            }
             anim.play(getFallbackClosingWindowAnimators(appTargets));
         }
 
