@@ -135,7 +135,8 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
         mContainer.getRootView().setForceHideBackArrow(true);
 
         IslandLanding islandLanding = IslandLanding.forClosingApp(mContext, mDp, runningTaskTarget,
-                !mHandOffAnimationToHome && !appCanEnterPip && !mIsSwipeForSplit
+                !mHandOffAnimationToHome && !mIsSwipeForSplit
+                        && (!appCanEnterPip || IslandLanding.replacesPip(runningTaskTarget))
                         && targetTaskView == null /* canLand */);
         if (islandLanding != null) {
             return createIslandHomeAnimationFactory(islandLanding);
@@ -431,7 +432,8 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
         mRecentsAnimationController.finish(
                 /* toHome= */true,
                 callback,
-                /* sendUserLeaveHint= */ true,
+                // Without the hint the task is also kept out of picture-in-picture.
+                /* sendUserLeaveHint= */ !mIsIslandInsteadOfPip,
                 /* reason= */ new ActiveGestureLog.CompoundString(
                         "LauncherSwipeHandlerV2.finishRecentsControllerToHome"));
     }

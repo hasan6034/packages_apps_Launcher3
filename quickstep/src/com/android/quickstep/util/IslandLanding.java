@@ -43,7 +43,7 @@ import java.util.Set;
 public class IslandLanding implements RectFSpringAnim.OnUpdateListener {
 
     // Set from a binder thread as one object, read on the main thread.
-    private static volatile Dock sDock = new Dock(Collections.emptySet(), new Rect());
+    private static volatile Dock sDock = Dock.NONE;
 
     private final Context mContext;
     private final String mPackageName;
@@ -63,12 +63,24 @@ public class IslandLanding implements RectFSpringAnim.OnUpdateListener {
                 * context.getResources().getDisplayMetrics().density;
     }
 
-    /** Which apps close into the island, and the pill's place on the screen; empty when off. */
-    public static void setDock(@Nullable List<String> packages, @Nullable Rect pill) {
+    /**
+     * Which apps close into the island, which of them even instead of entering
+     * picture-in-picture, and the pill's place on the screen; empty when off.
+     */
+    public static void setDock(@Nullable List<String> packages,
+            @Nullable List<String> insteadOfPip, @Nullable Rect pill) {
         boolean usable = packages != null && pill != null && !pill.isEmpty();
         sDock = usable
-                ? new Dock(new HashSet<>(packages), new Rect(pill))
-                : new Dock(Collections.emptySet(), new Rect());
+                ? new Dock(new HashSet<>(packages),
+                        insteadOfPip == null ? Collections.emptySet() : new HashSet<>(insteadOfPip),
+                        new Rect(pill))
+                : Dock.NONE;
+    }
+
+    /** Whether the closing app belongs in the island rather than in picture-in-picture. */
+    public static boolean replacesPip(@Nullable RemoteAnimationTarget target) {
+        String packageName = getPackageName(target);
+        return packageName != null && sDock.insteadOfPip.contains(packageName);
     }
 
     /**
@@ -162,11 +174,16 @@ public class IslandLanding implements RectFSpringAnim.OnUpdateListener {
     }
 
     private static class Dock {
+        static final Dock NONE = new Dock(Collections.emptySet(), Collections.emptySet(),
+                new Rect());
+
         final Set<String> packages;
+        final Set<String> insteadOfPip;
         final Rect pill;
 
-        Dock(Set<String> packages, Rect pill) {
+        Dock(Set<String> packages, Set<String> insteadOfPip, Rect pill) {
             this.packages = packages;
+            this.insteadOfPip = insteadOfPip;
             this.pill = pill;
         }
     }

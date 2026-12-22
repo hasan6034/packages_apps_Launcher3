@@ -366,6 +366,8 @@ public abstract class AbsSwipeUpHandler<
 
     @Nullable private SwipePipToHomeAnimator mSwipePipToHomeAnimator;
     protected boolean mIsSwipingPipToHome;
+    /** The app could enter picture-in-picture but closes into the dynamic island. */
+    protected boolean mIsIslandInsteadOfPip;
 
     private final Runnable mLauncherOnDestroyCallback;
 
@@ -1907,7 +1909,9 @@ public abstract class AbsSwipeUpHandler<
                     mRecentsView == null
                             || mRecentsView.getCurrentPage() == mRecentsView.getRunningTaskIndex()
                             ? null : mRecentsView.getCurrentPageTaskView());
+            mIsIslandInsteadOfPip = appCanEnterPip && homeAnimFactory.getIslandLanding() != null;
             SwipePipToHomeAnimator swipePipToHomeAnimator = !mIsSwipeForSplit && appCanEnterPip
+                    && !mIsIslandInsteadOfPip
                     ? createWindowAnimationToPip(homeAnimFactory, runningTaskTarget, null, start)
                     : null;
             mIsSwipingPipToHome = swipePipToHomeAnimator != null;

@@ -313,7 +313,7 @@ internal constructor(
     }
 
     override fun onUnbind(reply: IRemoteCallback) {
-        IslandLanding.setDock(null, null)
+        IslandLanding.setDock(null, null, null)
         cleanupTasks.complete()
         // Wait for both executors to complete before sending a reply
         uiExecutor.execute {
@@ -328,8 +328,11 @@ internal constructor(
     }
 
     @BinderThread
-    override fun onIslandDockChanged(packages: List<String>?, dock: Rect?) =
-        IslandLanding.setDock(packages, dock)
+    override fun onIslandDockChanged(
+        packages: List<String>?,
+        insteadOfPip: List<String>?,
+        dock: Rect?,
+    ) = IslandLanding.setDock(packages, insteadOfPip, dock)
 
     override fun onActionCornerActivated(action: Int, displayId: Int) =
         uiExecutor.execute { withState { actionCornerHandler?.handleAction(action, displayId) } }
