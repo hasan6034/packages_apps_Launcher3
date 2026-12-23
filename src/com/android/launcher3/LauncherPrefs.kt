@@ -273,6 +273,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         @JvmField val SLEEP_GESTURE = backedUpItem("pref_sleep_gesture", false)
         @JvmField val SLEEP_GESTURE_HAPTIC = backedUpItem("pref_sleep_gesture_haptic", true)
         @JvmField val WORKSPACE_LOCK = backedUpItem("pref_workspace_lock", false)
+        // AlphaDroid recents: the same keys and defaults as A16, so old choices still apply.
+        @JvmField val RECENTS_CLEAR_ALL = backedUpItem("pref_recents_clear_all", true)
+        @JvmField val RECENTS_MEMINFO = backedUpItem("pref_recents_meminfo", false)
         @JvmField
         val WALLPAPER_SCROLLING = backedUpItem("pref_allow_wallpaper_scrolling", true)
         @JvmField val ICON_PACK = backedUpItem("pref_icon_pack", "")

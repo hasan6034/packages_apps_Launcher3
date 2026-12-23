@@ -38,6 +38,7 @@ import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.ScrimColors;
 import com.android.quickstep.fallback.RecentsStateUtilsKt;
 import com.android.quickstep.util.LayoutUtils;
+import com.android.quickstep.views.OverviewActionsView;
 import com.android.quickstep.views.RecentsView;
 
 /**
@@ -117,7 +118,7 @@ public class OverviewState extends LauncherState {
 
     @Override
     public int getVisibleElements(LauncherUiState launcherUiState) {
-        int elements = CLEAR_ALL_BUTTON | OVERVIEW_ACTIONS | ADD_DESK_BUTTON;
+        int elements = OVERVIEW_ACTIONS | ADD_DESK_BUTTON;
         boolean showFloatingSearch;
         DeviceProfile dp = launcherUiState.getDeviceProfileRef().getValue();
         if (dp.getDeviceProperties().isPhone()) {
@@ -132,6 +133,11 @@ public class OverviewState extends LauncherState {
         }
         if (showFloatingSearch) {
             elements |= FLOATING_SEARCH_BAR;
+        }
+        // AlphaDroid: with Clear all in the actions bar, phones drop the clear all page.
+        if (dp.getDeviceProperties().isLargeScreen()
+                || !OverviewActionsView.isClearAllInActions()) {
+            elements |= CLEAR_ALL_BUTTON;
         }
         if (launcherUiState.getSplitScreenUiState().isSplitSelectActive()) {
             elements &= ~CLEAR_ALL_BUTTON & ~ADD_DESK_BUTTON;

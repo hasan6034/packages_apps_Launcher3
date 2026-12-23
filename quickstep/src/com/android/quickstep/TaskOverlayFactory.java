@@ -400,6 +400,14 @@ public class TaskOverlayFactory {
             public void onSaveAppPair() {
                 endLiveTileMode(TaskOverlay.this::saveAppPair);
             }
+
+            @Override
+            public void onClearAllTasksRequested() {
+                RecentsView recentsView = mTaskContainer.getTaskView().getRecentsView();
+                if (recentsView != null) {
+                    recentsView.dismissAllTasksFromActions();
+                }
+            }
         }
     }
 
@@ -416,5 +424,8 @@ public class TaskOverlayFactory {
 
         /** User wants to save an app pair with current group of apps. */
         void onSaveAppPair();
+
+        /** AlphaDroid: user tapped Clear all in the actions bar. */
+        default void onClearAllTasksRequested() {}
     }
 }

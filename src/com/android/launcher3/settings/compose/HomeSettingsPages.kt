@@ -72,6 +72,8 @@ internal class HomeSettingsState(
     val drawerOpenKeyboard: BooleanPrefState,
     val allAppsThemedIcons: BooleanPrefState,
     val homeThemedIcons: HomeThemedIconsState,
+    val recentsClearAll: BooleanPrefState,
+    val recentsMemInfo: BooleanPrefState,
 ) {
     val activeGridLabel: String
         get() = gridChoices.firstOrNull { it.isCurrent }?.title ?: ""
@@ -162,6 +164,10 @@ internal fun rememberHomeSettingsState(): HomeSettingsState {
         allAppsThemedIcons =
             rememberBooleanPref(prefs, LauncherPrefs.ALLAPPS_THEMED_ICONS.sharedPrefKey, false),
         homeThemedIcons = homeThemedIcons,
+        recentsClearAll =
+            rememberBooleanPref(prefs, LauncherPrefs.RECENTS_CLEAR_ALL.sharedPrefKey, true),
+        recentsMemInfo =
+            rememberBooleanPref(prefs, LauncherPrefs.RECENTS_MEMINFO.sharedPrefKey, false),
     )
 }
 
@@ -484,6 +490,24 @@ internal fun GeneralSettingsPage() {
                     )
                 }
             }
+        }
+
+        // AlphaDroid: what the recents actions bar shows, as A16 had it.
+        Category(title = stringResource(R.string.home_settings_category_recents)) {
+            val clearAllSummary = stringResource(R.string.recents_clear_all_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.recents_clear_all_title),
+                summary = { clearAllSummary },
+                checked = { state.recentsClearAll.value },
+                onCheckedChange = { state.recentsClearAll.set(it) },
+            )
+            val memInfoSummary = stringResource(R.string.recents_meminfo_summary)
+            LauncherSwitchItem(
+                title = stringResource(R.string.recents_meminfo_title),
+                summary = { memInfoSummary },
+                checked = { state.recentsMemInfo.value },
+                onCheckedChange = { state.recentsMemInfo.set(it) },
+            )
         }
 
         Category {

@@ -3540,6 +3540,11 @@ public abstract class RecentsView<
         }
     }
 
+    /** AlphaDroid: Clear all from the recents actions bar, as the clear all page does. */
+    public void dismissAllTasksFromActions() {
+        dismissAllTasks(null);
+    }
+
     @SuppressWarnings("unused")
     private void dismissAllTasks(View view) {
         InteractionJankMonitorWrapper.begin(this, Cuj.CUJ_LAUNCHER_OVERVIEW_CLEAR_ALL);

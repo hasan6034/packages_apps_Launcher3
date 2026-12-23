@@ -18,6 +18,7 @@ package com.android.quickstep.views;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.util.AttributeSet;
@@ -34,6 +35,7 @@ import androidx.annotation.Nullable;
 
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.anim.AnimatedFloat;
 import com.android.launcher3.display.DisplayController;
@@ -136,11 +138,13 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
     private final AnimatedFloat[] mAlphaProperties = new AnimatedFloat[NUM_ALPHAS];
 
     /** Holds MultiValueAlpha values for all actions bars */
-    private final MultiValueAlpha[] mMultiValueAlphas = new MultiValueAlpha[2];
+    private final MultiValueAlpha[] mMultiValueAlphas = new MultiValueAlpha[3];
     /** Index used for single-task actions in the mMultiValueAlphas array */
     private static final int ACTIONS_ALPHAS = 0;
     /** Index used for grouped-task actions in the mMultiValueAlphas array */
     private static final int GROUP_ACTIONS_ALPHAS = 1;
+    /** Index used for the AlphaDroid memory info, shown with the single-task actions */
+    private static final int MEMINFO_ALPHAS = 2;
 
     /** Container for the action buttons below a focused, non-split Overview tile. */
     protected LinearLayout mActionButtons;
@@ -150,6 +154,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
      * mActionButtons, since it is the sole button that appears for a grouped task.
      */
     private Button mSaveAppPairButton;
+    private View mClearAllButton;
+    private MemInfoView mMemInfoView;
 
     @ActionsHiddenFlags
     private int mHiddenFlags;
@@ -194,6 +200,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         mMultiValueAlphas[ACTIONS_ALPHAS] = new MultiValueAlpha(mActionButtons, NUM_ALPHAS);
         mMultiValueAlphas[GROUP_ACTIONS_ALPHAS] =
                 new MultiValueAlpha(mSaveAppPairButton, NUM_ALPHAS);
+        mMemInfoView = findViewById(R.id.meminfo);
+        mMultiValueAlphas[MEMINFO_ALPHAS] = new MultiValueAlpha(mMemInfoView, NUM_ALPHAS);
         Arrays.stream(mMultiValueAlphas).forEach(a -> a.setUpdateVisibility(true));
         // To control alpha simultaneously on mActionButtons and any group action buttons, we set up
         // an AnimatedFloat for each alpha property.
@@ -214,6 +222,48 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         mSplitButton = findViewById(R.id.action_split);
         mSplitButton.setOnClickListener(this);
         mSaveAppPairButton.setOnClickListener(this);
+        mClearAllButton = findViewById(R.id.action_clear_all);
+        mClearAllButton.setOnClickListener(this);
+        updateAlphaPrefs();
+    }
+
+    /** Whether Clear all sits in the actions bar, so the clear all page at the end is hidden. */
+    private static volatile boolean sClearAllInActions = true;
+
+    /** Read by OverviewState, which has no context to read the pref itself. */
+    public static boolean isClearAllInActions() {
+        return sClearAllInActions;
+    }
+
+    /** AlphaDroid: the recents choices in Home settings > General > Recents. */
+    private void updateAlphaPrefs() {
+        sClearAllInActions = LauncherPrefs.RECENTS_CLEAR_ALL.get(getContext());
+        mClearAllButton.setVisibility(sClearAllInActions ? VISIBLE : GONE);
+        // MemInfoView reads its own pref when its alpha makes it visible; refresh it now.
+        mMemInfoView.setVisibility(mMemInfoView.getVisibility());
+    }
+
+    private final SharedPreferences.OnSharedPreferenceChangeListener mAlphaPrefListener =
+            (prefs, key) -> {
+                if (LauncherPrefs.RECENTS_CLEAR_ALL.getSharedPrefKey().equals(key)
+                        || LauncherPrefs.RECENTS_MEMINFO.getSharedPrefKey().equals(key)) {
+                    updateAlphaPrefs();
+                }
+            };
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        LauncherPrefs.getPrefs(getContext())
+                .registerOnSharedPreferenceChangeListener(mAlphaPrefListener);
+        updateAlphaPrefs();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        LauncherPrefs.getPrefs(getContext())
+                .unregisterOnSharedPreferenceChangeListener(mAlphaPrefListener);
+        super.onDetachedFromWindow();
     }
 
     /**
@@ -237,6 +287,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
             mCallbacks.onSplit();
         } else if (id == R.id.action_save_app_pair) {
             mCallbacks.onSaveAppPair();
+        } else if (id == R.id.action_clear_all) {
+            mCallbacks.onClearAllTasksRequested();
         }
     }
 

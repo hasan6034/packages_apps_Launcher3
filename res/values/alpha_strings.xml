@@ -88,4 +88,12 @@
     <string name="icon_picker_empty">No icons found</string>
     <string name="home_settings_themed_icons_title">Themed icons</string>
     <string name="home_settings_themed_icons_summary">Tint home screen icons with your wallpaper colors</string>
+
+    <!-- Recents: memory info and the clear all button in the actions bar -->
+    <string name="home_settings_category_recents">Recents</string>
+    <string name="meminfo_text">%1$s available | %2$s</string>
+    <string name="recents_meminfo_title">Memory info</string>
+    <string name="recents_meminfo_summary">Show the available memory under the recents buttons</string>
+    <string name="recents_clear_all_title">Clear all</string>
+    <string name="recents_clear_all_summary">Show a clear all button next to the screenshot button</string>
 </resources>

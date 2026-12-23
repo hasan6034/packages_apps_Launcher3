@@ -37,6 +37,16 @@
             android:drawableStart="@drawable/ic_screenshot"
             android:text="@string/action_screenshot" />
 
+        <!-- AlphaDroid: Home settings > General > Recents > Clear all -->
+        <Button
+            android:id="@+id/action_clear_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/overview_actions_button_spacing"
+            android:drawableStart="@drawable/ic_clear_all"
+            android:text="@string/recents_clear_all_title"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/action_split"
             android:layout_width="wrap_content"
@@ -46,6 +56,17 @@
             android:visibility="gone" />
 
     </LinearLayout>
+
+    <!-- AlphaDroid: Home settings > General > Recents > Memory info -->
+    <com.android.quickstep.views.MemInfoView
+        android:id="@+id/meminfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="@dimen/overview_actions_height"
+        android:textColor="@color/overview_button"
+        android:textSize="12sp"
+        android:visibility="gone" />
 
     <!-- Currently, the only "group action button" is this save app pair button. If more are added,
     a new LinearLayout may be needed to contain them, but beware of increased memory usage. -->
