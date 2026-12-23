@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 AlphaDroid
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="home_settings_category_recents">Son uygulamalar</string>
+    <string name="meminfo_text">%1$s boş | %2$s</string>
+    <string name="recents_meminfo_title">Bellek bilgisi</string>
+    <string name="recents_meminfo_summary">Son uygulamalar düğmelerinin altında boş belleği göster</string>
+    <string name="recents_clear_all_title">Tümünü kapat</string>
+    <string name="recents_clear_all_summary">Ekran görüntüsü düğmesinin yanında Tümünü kapat düğmesi göster</string>
+</resources>
